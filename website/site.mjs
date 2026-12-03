@@ -1,4 +1,4 @@
-import { LATEST_RELEASE_URL, loadLatestRelease, pluginSpec, releaseVersion, selectArm64Download, selectChecksum } from './release.mjs'
+import { LATEST_RELEASE_URL, loadLatestRelease, releaseVersion, selectArm64Download, selectChecksum, selectPluginDownload } from './release.mjs'
 
 const byId = id => document.getElementById(id)
 
@@ -13,7 +13,7 @@ async function populateRelease() {
     for (const id of ['download-arm64', 'download-card-button']) {
       const link = byId(id)
       link.href = installer.browser_download_url
-      link.setAttribute('aria-label', `下载 Personal OS ${version} Apple Silicon ARM64 安装包`)
+      link.setAttribute('aria-label', `下载 Lay 灵动胶囊 ${version} Apple Silicon ARM64 安装包`)
     }
     byId('download-card-button').textContent = `下载 v${version} · ARM64 DMG`
     byId('version-label').textContent = `v${version} · ${Math.max(1, Math.round(installer.size / 1024 / 1024))} MB · Apple Silicon`
@@ -30,14 +30,13 @@ async function populateRelease() {
 async function populatePluginSpec() {
   const target = byId('dsh-spec')
   try {
-    const response = await fetch('./dsh/index.json', { cache: 'no-store' })
-    if (!response.ok) throw new Error('Plugin index unavailable')
-    const spec = pluginSpec(await response.json())
-    if (!spec) throw new Error('Plugin index has no pinned Git source')
-    target.textContent = spec
+    const release = await loadLatestRelease()
+    const plugin = selectPluginDownload(release)
+    if (!plugin) throw new Error('Release has no plugin tarball')
+    target.textContent = plugin.browser_download_url
     byId('copy-spec').disabled = false
   } catch {
-    target.textContent = '索引尚未发布；可在源码目录运行 ./scripts/install-dsh-plugin.sh --profile web --ref main'
+    target.textContent = '暂时无法读取插件包；请打开发布页下载 personal-os-dsh.tgz。'
   }
 }
 

@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Personal OS 灵动胶囊：面向 Apple Silicon Mac 的本地个人认知工作台、快速记录与 DSH 插件。">
-  <title>Personal OS · 灵动胶囊下载</title>
+  <meta name="description" content="Lay 灵动胶囊：首页、剪贴板、网易云音乐、通知与 Personal OS 融合工作台，面向 Apple Silicon Mac。">
+  <title>Lay 灵动胶囊 · ARM64 下载</title>
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./site.mjs"></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#top" aria-label="Personal OS 首页"><span class="brand-mark">P</span><span>Personal OS</span></a>
+    <a class="brand" href="#top" aria-label="Lay 灵动胶囊首页"><span class="brand-mark">L</span><span>Lay 灵动胶囊</span></a>
     <nav aria-label="页面导航"><a href="#features">功能</a><a href="#dsh">DSH 插件</a><a href="#install">安装</a></nav>
     <a class="nav-download" href="#download">下载 ARM 版</a>
   </header>
@@ -18,50 +18,50 @@
   <main id="top">
     <section class="hero section-shell">
       <div class="hero-copy">
-        <p class="eyebrow">PERSONAL OPERATING SYSTEM · macOS</p>
-        <h1>让想法有着落，<br><em>让系统归你所有。</em></h1>
-        <p class="hero-lead">灵动胶囊停在刘海旁，把快速记录、剪贴板、工作流和本地工作台收进一个轻巧入口。无需打断当前任务，也不必把个人资料交给云端。</p>
+        <p class="eyebrow">LAY × PERSONAL OS · macOS</p>
+        <h1>从收录到复盘，<br><em>留在一个窗口。</em></h1>
+        <p class="hero-lead">首页、剪贴板、笔记、页面与录制就在刘海旁；网易云音乐、通知和 Personal OS 融合工作台原生衔接。切换不会重载 Lay，也不会丢失当前草稿。</p>
         <div class="hero-actions">
-          <a id="download-arm64" class="button primary" href="https://github.com/liuanye9-lab/personal-os-download/releases/latest" rel="noopener"><span>下载 Apple Silicon 版</span><span aria-hidden="true">↓</span></a>
-          <a class="button secondary" href="https://github.com/liuanye9-lab/personal-os-download" rel="noopener">发布仓库</a>
+          <a id="download-arm64" class="button primary" href="https://github.com/liuanye9-lab/personal-os-download/releases/latest" rel="noopener"><span>下载图 2 同款 ARM 版</span><span aria-hidden="true">↓</span></a>
+          <a class="button secondary" href="https://github.com/liuanye9-lab/my-personal-os" rel="noopener">查看原项目</a>
         </div>
         <p id="release-status" class="release-status" role="status">正在查询最新正式版本…</p>
         <ul class="compatibility" aria-label="运行要求"><li>macOS 13+</li><li>Apple Silicon ARM64</li><li>本地数据</li></ul>
       </div>
-      <div class="product-visual" aria-label="灵动胶囊界面示意">
+      <div class="product-visual" aria-label="Lay 灵动胶囊融合工作台界面示意">
         <div class="screen-glow"></div>
         <div class="capsule-demo">
-          <div class="capsule-bar"><span class="mini-mark">P</span><span>此刻想什么？</span><kbd>⌘ ⇧ Space</kbd></div>
+          <div class="capsule-bar"><span class="mini-mark">L</span><span>Lay 灵动胶囊</span><kbd>Personal OS · 4</kbd></div>
           <div class="capsule-body">
-            <p class="demo-label">QUICK CAPTURE</p>
-            <p class="demo-thought">“把零散的灵感，变成可以回顾和推进的线索。”</p>
-            <div class="demo-tags"><span>构思</span><span>本地保存</span><span>稍后整理</span></div>
+            <p class="demo-label">融合工作台</p>
+            <p class="demo-thought">从收录到复盘，留在一个窗口</p>
+            <div class="demo-tags"><span>首页</span><span>音乐</span><span>通知</span></div>
           </div>
-          <div class="capsule-footer"><span><i></i> Personal OS 已连接</span><button type="button" tabindex="-1">收进系统 ↗</button></div>
+          <div class="capsule-footer"><span><i></i> Personal OS 已连接</span><button type="button" tabindex="-1">进入统一工作区 ↗</button></div>
         </div>
-        <div class="floating-note note-one"><span>⌘</span><p><strong>全局唤起</strong><small>不打断当前窗口</small></p></div>
-        <div class="floating-note note-two"><span>✓</span><p><strong>本地优先</strong><small>备份与诊断可追踪</small></p></div>
+        <div class="floating-note note-one"><span>♫</span><p><strong>网易云音乐</strong><small>播放、暂停与上/下一首</small></p></div>
+        <div class="floating-note note-two"><span>⌘</span><p><strong>融合工作台</strong><small>不打断当前草稿</small></p></div>
       </div>
     </section>
 
     <section id="features" class="features section-shell">
-      <div class="section-heading"><p class="eyebrow">A QUIET SECOND BRAIN</p><h2>少一个工具切换，<br>多一条完整思路。</h2></div>
+      <div class="section-heading"><p class="eyebrow">THE CORRECT CAPSULE</p><h2>不是另一个记录框，<br>是你熟悉的完整 Lay。</h2></div>
       <div class="feature-grid">
-        <article><span class="feature-number">01</span><h3>灵动胶囊快捕</h3><p>文字、链接和文件从刘海旁进入系统。全局快捷键、草稿保留与剪贴板操作，让记录发生在想法消失之前。</p></article>
-        <article><span class="feature-number">02</span><h3>个人工作台</h3><p>笔记、来源、国学、认知空间与项目评审在同一套本地工作台中衔接，不用在多个页面之间重新寻找上下文。</p></article>
-        <article><span class="feature-number">03</span><h3>DSH 原生协同</h3><p>把念头暂存和只读引用送入当前 DSH 会话。人工确认与关键决策仍由你掌握，不让自动化越过边界。</p></article>
-        <article><span class="feature-number">04</span><h3>可运维的本地系统</h3><p>版本检查、发布记录、自动备份与诊断包形成清晰运维入口。更新来自固定 Release，可核对、可回退。</p></article>
+        <article><span class="feature-number">01</span><h3>首页与剪贴板</h3><p>待办、剪贴、笔记、页面、录制、密钥和设置都在同一套胶囊导航里，保留完整的本地工作能力。</p></article>
+        <article><span class="feature-number">02</span><h3>网易云音乐控制</h3><p>在首页查看播放状态，控制播放、暂停和切换曲目；音乐模块使用真实状态，不伪造播放进度。</p></article>
+        <article><span class="feature-number">03</span><h3>Personal OS 融合工作台</h3><p>从收录到复盘留在同一窗口，进入笔记与剥离、知识图谱、决策 BI、工作流和个人成长。</p></article>
+        <article><span class="feature-number">04</span><h3>通知与本地资料</h3><p>通知、草稿与本地文件继续由 Lay 管理；连接 Personal OS 失败时，也不清空当前胶囊内容。</p></article>
       </div>
     </section>
 
     <section id="download" class="download-section">
       <div class="section-shell download-inner">
-        <div><p class="eyebrow">DOWNLOAD · ARM64</p><h2>把你的 Personal OS<br>装到这台 Mac。</h2><p>下载 DMG 后拖入“应用程序”。首次启动会把后端运行组件安装到用户目录，源码和数据不会写进应用包。</p></div>
+        <div><p class="eyebrow">DOWNLOAD · LAYWORKBENCH · ARM64</p><h2>把图 2 的灵动胶囊<br>装到这台 Mac。</h2><p>安装包内是 <strong>LayWorkbench.app</strong>。打开后可看到首页、音乐、通知与融合工作台，不再是 PersonalOSCapsule 的简易记录界面。</p></div>
         <div class="download-card">
-          <div class="download-card-top"><span class="apple-symbol" aria-hidden="true">●</span><div><strong>Personal OS 灵动胶囊</strong><small id="version-label">最新正式版 · 正在查询</small></div></div>
+          <div class="download-card-top"><span class="apple-symbol" aria-hidden="true">●</span><div><strong>Lay 灵动胶囊 · 融合工作台</strong><small id="version-label">最新正式版 · 正在查询</small></div></div>
           <a id="download-card-button" class="button primary wide" href="https://github.com/liuanye9-lab/personal-os-download/releases/latest" rel="noopener">获取 ARM64 安装包</a>
           <div class="release-links"><a id="release-notes" href="https://github.com/liuanye9-lab/personal-os-download/releases" rel="noopener">发布说明</a><a id="checksum-link" href="https://github.com/liuanye9-lab/personal-os-download/releases/latest" rel="noopener">SHA256 校验</a></div>
-          <p>仅支持 Apple Silicon。当前构建为 ad-hoc 签名，首次打开请在 Finder 中右键应用并选择“打开”。</p>
+          <p>仅支持 Apple Silicon。当前构建为 ad-hoc 签名，首次打开请在 Finder 中右键 LayWorkbench 并选择“打开”。</p>
         </div>
       </div>
     </section>
@@ -70,23 +70,23 @@
       <div class="section-heading"><p class="eyebrow">FROM DMG TO DESKTOP</p><h2>三步完成安装。</h2></div>
       <ol class="install-steps">
         <li><span>1</span><div><h3>下载并打开 DMG</h3><p>点击上方 ARM64 下载按钮，等待浏览器完成下载，然后打开磁盘映像。</p></div></li>
-        <li><span>2</span><div><h3>拖入“应用程序”</h3><p>把“灵动胶囊”拖到 Applications。不要直接从 DMG 内长期运行。</p></div></li>
-        <li><span>3</span><div><h3>启动本地服务</h3><p>首次启动需要可用的 <code>uv</code>。运行组件就绪后，可从菜单栏打开工作台、检查更新或导出诊断。</p></div></li>
+        <li><span>2</span><div><h3>拖入“应用程序”</h3><p>把 <strong>LayWorkbench.app</strong> 拖到 Applications。不要直接从 DMG 内长期运行。</p></div></li>
+        <li><span>3</span><div><h3>展开并核对图 2 界面</h3><p>打开后应看到“Lay 灵动胶囊”、音乐、通知和“融合工作台”。Personal OS 未连接时也可先使用本地功能。</p></div></li>
       </ol>
     </section>
 
     <section id="dsh" class="dsh-section section-shell">
-      <div class="dsh-copy"><p class="eyebrow">DEEPSEEK HARNESS PLUGIN</p><h2>把 Personal OS<br>带进 DSH。</h2><p>在 DSH 的“插件 → 发现 → 添加索引源”中粘贴下面的 HTTPS 索引地址，或复制固定提交的 GitHub 安装地址。子目录参数已经包含，不再需要手动拼装。</p>
-        <label class="field-label" for="dsh-index">DSH 插件索引</label>
+      <div class="dsh-copy"><p class="eyebrow">DEEPSEEK HARNESS PLUGIN</p><h2>DSH 添加插件，<br>请粘贴 tarball。</h2><p>在 DSH 的“插件 → 添加插件”中使用下面的 <strong>.tgz 直装地址</strong>。这个窗口不接受 index.json；索引只用于支持“添加索引源”的入口。</p>
+        <label class="field-label" for="dsh-spec">添加插件 · tarball 直装地址（推荐）</label>
+        <div class="copy-row"><code id="dsh-spec">正在读取插件安装包…</code><button id="copy-spec" class="copy-button" data-copy-target="dsh-spec" type="button" disabled>复制</button></div>
+        <label class="field-label" for="dsh-index">插件索引（不要粘进“添加插件”）</label>
         <div class="copy-row"><code id="dsh-index">https://liuanye9-lab.github.io/personal-os-download/dsh/index.json</code><button class="copy-button" data-copy-target="dsh-index" type="button">复制</button></div>
-        <label class="field-label" for="dsh-spec">GitHub 直接安装地址</label>
-        <div class="copy-row"><code id="dsh-spec">正在读取固定提交…</code><button id="copy-spec" class="copy-button" data-copy-target="dsh-spec" type="button" disabled>复制</button></div>
         <p id="copy-status" class="copy-status" role="status"></p>
       </div>
-      <aside class="ops-card"><p class="eyebrow">UPDATE CHANNEL</p><h3>同一条发布链路，<br>三种使用方式。</h3><ul><li><strong>新用户</strong><span>网页选择最新 ARM64 DMG</span></li><li><strong>已安装用户</strong><span>应用菜单检查更新并下载</span></li><li><strong>DSH 用户</strong><span>插件索引发现固定提交更新</span></li></ul><a href="https://github.com/liuanye9-lab/personal-os-download/releases" rel="noopener">查看全部版本与回退包 →</a></aside>
+      <aside class="ops-card"><p class="eyebrow">UPDATE CHANNEL</p><h3>同一个发布页，<br>只保留正确应用。</h3><ul><li><strong>新用户</strong><span>下载 LayWorkbench ARM64 DMG</span></li><li><strong>已安装用户</strong><span>以本页最新 LayWorkbench 为准</span></li><li><strong>DSH 用户</strong><span>添加插件使用 .tgz 安装包</span></li></ul><a href="https://github.com/liuanye9-lab/personal-os-download/releases" rel="noopener">查看当前发布与校验文件 →</a></aside>
     </section>
   </main>
 
-  <footer><div class="section-shell"><span>Personal OS · 本地优先，人工有最终裁决权</span><div><a href="https://github.com/liuanye9-lab/personal-os-download/issues" rel="noopener">问题反馈</a><a href="https://github.com/liuanye9-lab/personal-os-download/blob/main/docs/RELEASE_OPERATIONS.md" rel="noopener">更新运维</a></div></div></footer>
+  <footer><div class="section-shell"><span>Lay × Personal OS · 本地优先，人工有最终裁决权</span><div><a href="https://github.com/liuanye9-lab/personal-os-download/issues" rel="noopener">问题反馈</a><a href="https://github.com/liuanye9-lab/personal-os-download/blob/main/docs/RELEASE_OPERATIONS.md" rel="noopener">更新运维</a></div></div></footer>
 </body>
 </html>

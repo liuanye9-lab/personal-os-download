@@ -16,15 +16,18 @@ export function releaseVersion(release) {
 export function selectArm64Download(release) {
   const version = releaseVersion(release)
   if (!version || !Array.isArray(release.assets)) return null
-  const expected = `PersonalOSCapsule-${version}-arm64.dmg`
-  return release.assets.find(asset => validAsset(asset) && asset.name === expected)
-    ?? release.assets.find(asset => validAsset(asset) && asset.name.endsWith('-arm64.dmg'))
-    ?? null
+  const expected = `LayWorkbench-${version}-arm64.dmg`
+  return release.assets.find(asset => validAsset(asset) && asset.name === expected) ?? null
 }
 
 export function selectChecksum(release, installer) {
   if (!installer || !Array.isArray(release.assets)) return null
   return release.assets.find(asset => validAsset(asset) && asset.name === `${installer.name}.sha256`) ?? null
+}
+
+export function selectPluginDownload(release) {
+  if (!Array.isArray(release?.assets)) return null
+  return release.assets.find(asset => validAsset(asset) && /^personal-os-dsh-\d+\.\d+\.\d+\.tgz$/.test(asset.name)) ?? null
 }
 
 export function pluginSpec(index) {
