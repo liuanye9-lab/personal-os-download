@@ -1,6 +1,6 @@
 {
   "name": "personal-os-dsh",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Personal OS left global workspace, official DSH schedules, theme sync, thought overlay and read-only session bridge",
   "type": "module",
   "main": "index.js",

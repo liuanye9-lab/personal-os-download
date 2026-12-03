@@ -51,6 +51,7 @@ def build_site(output: Path, commit: str, timestamp: int) -> dict:
     output.mkdir(parents=True, exist_ok=True)
     for name in ("index.html", "styles.css", "site.mjs", "release.mjs"):
         shutil.copy2(SITE / name, output / name)
+    shutil.copytree(SITE / "assets", output / "assets", dirs_exist_ok=True)
     (output / ".nojekyll").write_text("", encoding="utf-8")
     index = plugin_index(commit, timestamp)
     target = output / "dsh" / "index.json"

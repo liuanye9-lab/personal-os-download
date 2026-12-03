@@ -16,7 +16,7 @@ export function releaseVersion(release) {
 export function selectArm64Download(release) {
   const version = releaseVersion(release)
   if (!version || !Array.isArray(release.assets)) return null
-  const expected = `LayWorkbench-${version}-arm64.dmg`
+  const expected = `Personal-OS-${version}-arm64.dmg`
   return release.assets.find(asset => validAsset(asset) && asset.name === expected) ?? null
 }
 
@@ -27,7 +27,9 @@ export function selectChecksum(release, installer) {
 
 export function selectPluginDownload(release) {
   if (!Array.isArray(release?.assets)) return null
-  return release.assets.find(asset => validAsset(asset) && /^personal-os-dsh-\d+\.\d+\.\d+\.tgz$/.test(asset.name)) ?? null
+  return release.assets
+    .filter(asset => validAsset(asset) && /^personal-os-dsh-\d+\.\d+\.\d+\.tgz$/.test(asset.name))
+    .sort((a, b) => b.name.localeCompare(a.name, undefined, { numeric: true }))[0] ?? null
 }
 
 export function pluginSpec(index) {

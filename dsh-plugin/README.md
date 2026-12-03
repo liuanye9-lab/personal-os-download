@@ -4,6 +4,14 @@
 
 ## 从 GitHub 安装
 
+### DSH Desktop（推荐）
+
+打开 [Personal OS 最新 Release](https://github.com/liuanye9-lab/personal-os-download/releases/latest)，复制 `personal-os-dsh-<版本>.tgz` 的完整下载地址。在 DSH 的“插件 → 添加插件”中粘贴该地址并安装，随后点击“立即启用”。已有旧版时，先卸载旧版再安装。
+
+不要把 `index.json` 粘贴到“添加插件”；它只用于支持“添加索引源”的入口。
+
+### 从源码安装到 Web profile
+
 在 Personal OS 源码目录运行：
 
 ```sh
