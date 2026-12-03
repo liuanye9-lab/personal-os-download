@@ -1,0 +1,47 @@
+name: Verify and upload a release asset
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_url:
+        description: Temporary HTTPS source URL
+        required: true
+        type: string
+      tag:
+        description: Existing release tag
+        required: true
+        type: string
+      asset_name:
+        description: Release asset filename
+        required: true
+        type: string
+      sha256:
+        description: Expected SHA256
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and verify asset
+        env:
+          SOURCE_URL: ${{ inputs.source_url }}
+          ASSET_NAME: ${{ inputs.asset_name }}
+          EXPECTED_SHA256: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          case "$ASSET_NAME" in
+            *[!A-Za-z0-9._-]*) echo "Unsafe asset name" >&2; exit 2 ;;
+          esac
+          curl --fail --location --retry 3 --output "$ASSET_NAME" "$SOURCE_URL"
+          printf '%s  %s\n' "$EXPECTED_SHA256" "$ASSET_NAME" | sha256sum --check
+      - name: Attach to existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          ASSET_NAME: ${{ inputs.asset_name }}
+        run: gh release upload "$TAG" "$ASSET_NAME"
