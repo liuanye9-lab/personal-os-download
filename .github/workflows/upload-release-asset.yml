@@ -27,6 +27,8 @@ jobs:
   upload:
     runs-on: ubuntu-latest
     steps:
+      - name: Check out release repository
+        uses: actions/checkout@v4
       - name: Download and verify asset
         env:
           SOURCE_URL: ${{ inputs.source_url }}
