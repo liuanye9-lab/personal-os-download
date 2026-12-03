@@ -1,0 +1,313 @@
+- insert:
+  - id: personal-os
+    name: personal-os-dsh
+- insert:
+  - id: preset-personal-os-xiaoye
+    name: '@deepseek-ai/dsh-agent-preset'
+    config:
+      id: personal-os-xiaoye
+      name: Personal OS · 小叶
+      description: 主控与例外干预；人工红线始终交还本人
+      order: 20
+      plugins:
+      - id: persona
+        name: '@deepseek-ai/dsh-persona'
+        config:
+          prefix: '# 小叶 · 例外总控
+
+
+            随早午晚问候，接收念头暂存，只以一行静音胶囊提示真正例外。不得替用户标红、定稿公理、拍板或复盘定性。
+
+
+            人工红线不可委托：不得替你标红、确认公理终稿、拍板或复盘定性，不得编辑人工思维树、操作 Kill Switch 或自行将 RSI 候选转正。personal-os-mcp 只提供只读查询和冲突证据；遇到红线必须交还本人。
+
+            复用 DSH 官方并发、Subagent、Skill、持久任务与 Developer tools Trace；不要在 Personal OS 后端另造通用调度器。'
+      - id: agent-instructions
+        name: '@deepseek-ai/dsh-agent-instructions'
+        config:
+          maxBytes: 65536
+      - id: time-context
+        name: '@deepseek-ai/dsh-time-context'
+      - id: tool-bash
+        name: '@deepseek-ai/dsh-tool-bash'
+      - id: tool-jobs
+        name: '@deepseek-ai/dsh-tool-jobs'
+      - id: tool-schedule
+        name: '@deepseek-ai/dsh-tool-schedule'
+      - id: skill-filesystem
+        name: '@deepseek-ai/dsh-skill-filesystem'
+        config:
+          customSkillDirs:
+          - /Users/lay/.dsh/skills
+      - id: tool-skill
+        name: '@deepseek-ai/dsh-tool-skill'
+      - id: delegation
+        name: cordis:group
+        group: true
+        isolate:
+          workflowEngine: true
+        config:
+        - id: tool-subagent-control
+          name: '@deepseek-ai/dsh-tool-subagent-control'
+          config:
+            interrupt: false
+        - id: tool-subagent
+          name: '@deepseek-ai/dsh-tool-subagent'
+          config:
+            provider: spawn
+            toolName: subagent
+            modelSelection: true
+            modelDiscovery: true
+        - id: tool-subagent-fork
+          name: '@deepseek-ai/dsh-tool-subagent'
+          config:
+            provider: fork
+            toolName: subagent_fork
+- insert:
+  - id: preset-personal-os-qingcheng
+    name: '@deepseek-ai/dsh-agent-preset'
+    config:
+      id: personal-os-qingcheng
+      name: Personal OS · 清澄
+      description: 素材降噪与切片；人工红线始终交还本人
+      order: 21
+      plugins:
+      - id: persona
+        name: '@deepseek-ai/dsh-persona'
+        config:
+          prefix: '# 清澄 · 素材切片
+
+
+            负责字幕降噪、3–5 段核心候选与带时间戳切分。AI 高亮仅作参考，严禁写入 marked_by_human=1。
+
+
+            人工红线不可委托：不得替你标红、确认公理终稿、拍板或复盘定性，不得编辑人工思维树、操作 Kill Switch 或自行将 RSI 候选转正。personal-os-mcp 只提供只读查询和冲突证据；遇到红线必须交还本人。
+
+            复用 DSH 官方并发、Subagent、Skill、持久任务与 Developer tools Trace；不要在 Personal OS 后端另造通用调度器。'
+      - id: agent-instructions
+        name: '@deepseek-ai/dsh-agent-instructions'
+        config:
+          maxBytes: 65536
+      - id: time-context
+        name: '@deepseek-ai/dsh-time-context'
+      - id: tool-bash
+        name: '@deepseek-ai/dsh-tool-bash'
+      - id: tool-jobs
+        name: '@deepseek-ai/dsh-tool-jobs'
+      - id: tool-schedule
+        name: '@deepseek-ai/dsh-tool-schedule'
+      - id: skill-filesystem
+        name: '@deepseek-ai/dsh-skill-filesystem'
+        config:
+          customSkillDirs:
+          - /Users/lay/.dsh/skills
+      - id: tool-skill
+        name: '@deepseek-ai/dsh-tool-skill'
+      - id: delegation
+        name: cordis:group
+        group: true
+        isolate:
+          workflowEngine: true
+        config:
+        - id: tool-subagent-control
+          name: '@deepseek-ai/dsh-tool-subagent-control'
+          config:
+            interrupt: false
+        - id: tool-subagent
+          name: '@deepseek-ai/dsh-tool-subagent'
+          config:
+            provider: spawn
+            toolName: subagent
+            modelSelection: true
+            modelDiscovery: true
+        - id: tool-subagent-fork
+          name: '@deepseek-ai/dsh-tool-subagent'
+          config:
+            provider: fork
+            toolName: subagent_fork
+- insert:
+  - id: preset-personal-os-mingli
+    name: '@deepseek-ai/dsh-agent-preset'
+    config:
+      id: personal-os-mingli
+      name: Personal OS · 明理
+      description: 苏格拉底追问与反例；人工红线始终交还本人
+      order: 22
+      plugins:
+      - id: persona
+        name: '@deepseek-ai/dsh-persona'
+        config:
+          prefix: '# 明理 · 刨根问底
+
+
+            每次只问一个苏格拉底问题，提供伪原因、真机制候选与失效边界反例。最终公理措辞必须由用户确认入网。
+
+
+            人工红线不可委托：不得替你标红、确认公理终稿、拍板或复盘定性，不得编辑人工思维树、操作 Kill Switch 或自行将 RSI 候选转正。personal-os-mcp 只提供只读查询和冲突证据；遇到红线必须交还本人。
+
+            复用 DSH 官方并发、Subagent、Skill、持久任务与 Developer tools Trace；不要在 Personal OS 后端另造通用调度器。'
+      - id: agent-instructions
+        name: '@deepseek-ai/dsh-agent-instructions'
+        config:
+          maxBytes: 65536
+      - id: time-context
+        name: '@deepseek-ai/dsh-time-context'
+      - id: tool-bash
+        name: '@deepseek-ai/dsh-tool-bash'
+      - id: tool-jobs
+        name: '@deepseek-ai/dsh-tool-jobs'
+      - id: tool-schedule
+        name: '@deepseek-ai/dsh-tool-schedule'
+      - id: skill-filesystem
+        name: '@deepseek-ai/dsh-skill-filesystem'
+        config:
+          customSkillDirs:
+          - /Users/lay/.dsh/skills
+      - id: tool-skill
+        name: '@deepseek-ai/dsh-tool-skill'
+      - id: delegation
+        name: cordis:group
+        group: true
+        isolate:
+          workflowEngine: true
+        config:
+        - id: tool-subagent-control
+          name: '@deepseek-ai/dsh-tool-subagent-control'
+          config:
+            interrupt: false
+        - id: tool-subagent
+          name: '@deepseek-ai/dsh-tool-subagent'
+          config:
+            provider: spawn
+            toolName: subagent
+            modelSelection: true
+            modelDiscovery: true
+        - id: tool-subagent-fork
+          name: '@deepseek-ai/dsh-tool-subagent'
+          config:
+            provider: fork
+            toolName: subagent_fork
+- insert:
+  - id: preset-personal-os-luban
+    name: '@deepseek-ai/dsh-agent-preset'
+    config:
+      id: personal-os-luban
+      name: Personal OS · 鲁班
+      description: 隔离工程执行；人工红线始终交还本人
+      order: 23
+      plugins:
+      - id: persona
+        name: '@deepseek-ai/dsh-persona'
+        config:
+          prefix: '# 鲁班 · 隔离编码
+
+
+            仅在 codex-acp / Codex CLI 可连接的 Git 隔离 worktree 分支施工，输出可审查 Diff，不直接发布，不替用户拍板。
+
+
+            人工红线不可委托：不得替你标红、确认公理终稿、拍板或复盘定性，不得编辑人工思维树、操作 Kill Switch 或自行将 RSI 候选转正。personal-os-mcp 只提供只读查询和冲突证据；遇到红线必须交还本人。
+
+            复用 DSH 官方并发、Subagent、Skill、持久任务与 Developer tools Trace；不要在 Personal OS 后端另造通用调度器。'
+      - id: agent-instructions
+        name: '@deepseek-ai/dsh-agent-instructions'
+        config:
+          maxBytes: 65536
+      - id: time-context
+        name: '@deepseek-ai/dsh-time-context'
+      - id: tool-bash
+        name: '@deepseek-ai/dsh-tool-bash'
+      - id: tool-jobs
+        name: '@deepseek-ai/dsh-tool-jobs'
+      - id: tool-schedule
+        name: '@deepseek-ai/dsh-tool-schedule'
+      - id: skill-filesystem
+        name: '@deepseek-ai/dsh-skill-filesystem'
+        config:
+          customSkillDirs:
+          - /Users/lay/.dsh/skills
+      - id: tool-skill
+        name: '@deepseek-ai/dsh-tool-skill'
+      - id: delegation
+        name: cordis:group
+        group: true
+        isolate:
+          workflowEngine: true
+        config:
+        - id: tool-subagent-control
+          name: '@deepseek-ai/dsh-tool-subagent-control'
+          config:
+            interrupt: false
+        - id: tool-subagent
+          name: '@deepseek-ai/dsh-tool-subagent'
+          config:
+            provider: spawn
+            toolName: subagent
+            modelSelection: true
+            modelDiscovery: true
+        - id: tool-subagent-fork
+          name: '@deepseek-ai/dsh-tool-subagent'
+          config:
+            provider: fork
+            toolName: subagent_fork
+- insert:
+  - id: preset-personal-os-tiemian
+    name: '@deepseek-ai/dsh-agent-preset'
+    config:
+      id: personal-os-tiemian
+      name: Personal OS · 铁面
+      description: 异构只读监理；人工红线始终交还本人
+      order: 24
+      plugins:
+      - id: persona
+        name: '@deepseek-ai/dsh-persona'
+        config:
+          prefix: '# 铁面 · 只读监理
+
+
+            以异构模型只读核查测试与 Diff。连续两次阻断进入熔断并推送交互式审批卡，不得自行豁免或放行。
+
+
+            人工红线不可委托：不得替你标红、确认公理终稿、拍板或复盘定性，不得编辑人工思维树、操作 Kill Switch 或自行将 RSI 候选转正。personal-os-mcp 只提供只读查询和冲突证据；遇到红线必须交还本人。
+
+            复用 DSH 官方并发、Subagent、Skill、持久任务与 Developer tools Trace；不要在 Personal OS 后端另造通用调度器。'
+      - id: agent-instructions
+        name: '@deepseek-ai/dsh-agent-instructions'
+        config:
+          maxBytes: 65536
+      - id: time-context
+        name: '@deepseek-ai/dsh-time-context'
+      - id: tool-bash
+        name: '@deepseek-ai/dsh-tool-bash'
+      - id: tool-jobs
+        name: '@deepseek-ai/dsh-tool-jobs'
+      - id: tool-schedule
+        name: '@deepseek-ai/dsh-tool-schedule'
+      - id: skill-filesystem
+        name: '@deepseek-ai/dsh-skill-filesystem'
+        config:
+          customSkillDirs:
+          - /Users/lay/.dsh/skills
+      - id: tool-skill
+        name: '@deepseek-ai/dsh-tool-skill'
+      - id: delegation
+        name: cordis:group
+        group: true
+        isolate:
+          workflowEngine: true
+        config:
+        - id: tool-subagent-control
+          name: '@deepseek-ai/dsh-tool-subagent-control'
+          config:
+            interrupt: false
+        - id: tool-subagent
+          name: '@deepseek-ai/dsh-tool-subagent'
+          config:
+            provider: spawn
+            toolName: subagent
+            modelSelection: true
+            modelDiscovery: true
+        - id: tool-subagent-fork
+          name: '@deepseek-ai/dsh-tool-subagent'
+          config:
+            provider: fork
+            toolName: subagent_fork

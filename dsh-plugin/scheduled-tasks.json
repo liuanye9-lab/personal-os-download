@@ -1,0 +1,54 @@
+[
+  {
+    "key": "personal-os-decision-review-daily",
+    "title": "Personal OS · 每日 09:00 决策复盘巡检",
+    "timing": {
+      "kind": "daily",
+      "hour": 9,
+      "minute": 0,
+      "timeZone": "Asia/Shanghai"
+    },
+    "prompt": "通过 personal-os-mcp 的 list_decisions 读取真实决策，只筛选 status=tracking 且 review_due_at 已到期的记录。没有到期记录就简短结束。对有到期的记录，仅生成/推送飞书复盘卡，不得替用户验证有效、证伪或延期。只有飞书 CLI 已配置时才调用 pos feishu push-card --type decision --id <真实决策ID>；未配置时明确列出缺失项，不得假报推送成功。",
+    "target": {
+      "kind": "new_once",
+      "create": {
+        "cwd": "/Users/lay/Desktop/personal os",
+        "agentPreset": "personal-os-xiaoye"
+      }
+    }
+  },
+  {
+    "key": "personal-os-rsi-weekly",
+    "title": "Personal OS · 每周五 21:00 Skill 进化建议",
+    "timing": {
+      "kind": "cron",
+      "cron": "0 21 * * 5",
+      "timeZone": "Asia/Shanghai"
+    },
+    "prompt": "本地 Personal OS 可用时先 GET /api/skills，仅为当前启用的 Skill 调用 POST /api/rsi/propose，JSON 传入 skill_id。如实汇报候选已生成、样本不足或模型失败。候选只留在工作台供本人审阅，不外发，不调用批准接口。",
+    "target": {
+      "kind": "new_once",
+      "create": {
+        "cwd": "/Users/lay/Desktop/personal os",
+        "agentPreset": "personal-os-xiaoye"
+      }
+    }
+  },
+  {
+    "key": "personal-os-cognitive-digest-weekly",
+    "title": "Personal OS · 每周五 18:00 认知体检",
+    "timing": {
+      "kind": "cron",
+      "cron": "0 18 * * 5",
+      "timeZone": "Asia/Shanghai"
+    },
+    "prompt": "在 Personal OS 项目目录执行 uv run pos digest-weekly，仅生成本地候选周报。汇报真实生成状态；飞书发送由用户在工作台审阅确认。",
+    "target": {
+      "kind": "new_once",
+      "create": {
+        "cwd": "/Users/lay/Desktop/personal os",
+        "agentPreset": "personal-os-xiaoye"
+      }
+    }
+  }
+]

@@ -1,0 +1,55 @@
+{
+  "name": "personal-os-dsh",
+  "version": "0.2.0",
+  "description": "Personal OS left global workspace, official DSH schedules, theme sync, thought overlay and read-only session bridge",
+  "type": "module",
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/liuanye9-lab/personal-os-download.git",
+    "directory": "dsh-plugin"
+  },
+  "homepage": "https://liuanye9-lab.github.io/personal-os-download/",
+  "engines": {
+    "node": ">=22.13.0",
+    "dsh": ">=0.2.2-rc.5 <0.3.0"
+  },
+  "scripts": {
+    "test": "node --test ./*.test.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "scheduled-tasks.json",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "meta": {
+      "title": "Personal OS",
+      "description": "个人认知操作系统 · 最左侧全局工作台"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "dsh-better-sidebar": ">=0.28.2 <1"
+  },
+  "peerDependenciesMeta": {
+    "dsh-better-sidebar": {
+      "optional": true
+    }
+  }
+}
