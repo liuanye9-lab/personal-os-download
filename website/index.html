@@ -2,116 +2,210 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f3ee">
-  <meta name="description" content="Personal OS for Mac。把首页、剪贴板、笔记、音乐、通知与个人工作台收进一个安静的桌面窗口。">
-  <title>Personal OS — 你的日常，不必散落各处</title>
-  <link rel="icon" type="image/png" href="./assets/favicon.png">
-  <link rel="stylesheet" href="./styles.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="Personal OS：把 AI 热点、RSS / YouTube 订阅、双语精读、个人技能与工作流连接成发现、阅读、消化、实践的本地优先认知系统。下载 macOS App 或 DSH 插件。">
+  <title>Personal OS — 让信息进入你的认知轨道</title>
+  <link rel="icon" type="image/png" href="assets/personal-os-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="site.mjs"></script>
 </head>
 <body>
-  <header class="site-header">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="site-header" data-header>
     <a class="brand" href="#top" aria-label="Personal OS 首页">
-      <img src="./assets/personal-os-logo.png" alt="Personal OS">
+      <img src="assets/personal-os-logo.png" alt="Personal OS">
     </a>
-    <nav class="main-nav" aria-label="主导航">
-      <a href="#product">产品</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="展开导航">
+      <span></span><span></span>
+    </button>
+    <nav class="main-nav" id="main-nav" aria-label="主导航">
+      <a href="#system">系统</a>
+      <a href="#editions">两个版本</a>
       <a href="#install">安装</a>
-      <a href="#dsh">DSH 插件</a>
+      <a href="https://github.com/liuanye9-lab/personal-os-download" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
-    <a class="header-download" href="#download">下载 <span aria-hidden="true">↘</span></a>
+    <a class="header-cta" href="#download">下载 <span aria-hidden="true">↘</span></a>
   </header>
 
-  <main id="top">
-    <section class="hero" id="product" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow">PERSONAL OS FOR MAC</p>
-        <h1 id="hero-title">你的日常，<br>不必散落各处。</h1>
-        <p class="hero-lead">把首页、剪贴板、笔记、音乐、通知与个人工作台收进 Mac 刘海旁。需要时展开，其他时间安静待着。</p>
-        <div class="hero-actions">
-          <a id="download-arm64" class="button button-primary" href="https://github.com/liuanye9-lab/personal-os-download/releases/latest">下载 Personal OS</a>
-          <a class="text-link" href="#install">看看如何安装 <span aria-hidden="true">↓</span></a>
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-backdrop" aria-hidden="true"></div>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="signal-dot"></span> PERSONAL COGNITION SYSTEM</p>
+          <h1 id="hero-title">让信息，<br>进入你的<br><span>认知轨道。</span></h1>
+          <p class="hero-lead">AI 热点、RSS / YouTube 订阅、双语精读、个人技能与多步工作流，终于进入同一个本地优先的工作台。不是再收藏一次，而是从发现走到实践。</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#download">下载 macOS 版 <span aria-hidden="true">↓</span></a>
+            <a class="button button-quiet" href="#dsh">获取 DSH 插件 <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="release-channel"><span class="status-pulse"></span><span id="release-channel-status">正在校验 GitHub 最新正式版</span></p>
         </div>
-        <p class="platform-note"><span class="status-dot" aria-hidden="true"></span> macOS 13+ <span aria-hidden="true">·</span> Apple Silicon <span aria-hidden="true">·</span> 本地优先</p>
-      </div>
 
-      <figure class="product-figure">
-        <div class="product-screen">
-          <img src="./assets/personal-os-workbench.png" alt="Personal OS 融合工作台真实界面，包含首页、剪贴板、笔记、音乐、通知与统一工作区" width="1008" height="691">
+        <div class="hero-product" id="hero-product">
+          <div class="product-orbit" aria-hidden="true"></div>
+          <figure class="device-frame">
+            <div class="device-bar"><span></span><span></span><span></span><small>WORKSPACE / INTELLIGENCE</small></div>
+            <img src="assets/personal-os-feeds.png" alt="Personal OS 情报源与深阅读真实工作界面" width="1600" height="1000" fetchpriority="high">
+          </figure>
+          <div class="hero-readout readout-a"><small>01 / DISCOVER</small><strong>AI Pulse</strong><span>热点聚簇 · 事件日报</span></div>
+          <div class="hero-readout readout-b"><small>02 / UNDERSTAND</small><strong>Deep Reading</strong><span>双语 · 批注 · 复述</span></div>
         </div>
-        <figcaption><span>Personal OS</span><span>融合工作台</span></figcaption>
-      </figure>
-    </section>
-
-    <section class="features" aria-labelledby="features-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">ONE QUIET LAYER</p>
-          <h2 id="features-title">打开是工作台，<br>收起是灵动胶囊。</h2>
-        </div>
-        <p>不再为了找一条记录、播放一首歌或恢复一个工作现场，在窗口之间来回切换。</p>
       </div>
-      <div class="feature-list">
-        <article><span class="feature-number">01</span><h3>首页与启动器</h3><p>常用应用、分组与标签页留在手边，需要时直接恢复。</p></article>
-        <article><span class="feature-number">02</span><h3>剪贴板与笔记</h3><p>最近复制的内容和正在写的草稿，不必另开一个窗口寻找。</p></article>
-        <article><span class="feature-number">03</span><h3>音乐与通知</h3><p>播放状态和系统通知进入同一个桌面层，少一次打断。</p></article>
-        <article><span class="feature-number">04</span><h3>融合工作台</h3><p>从收录到复盘留在同一处，切换不会重载当前工作，也不会丢失草稿。</p></article>
+      <div class="hero-foot">
+        <span>发现 → 阅读 → 消化 → 实践 → 工作流</span>
+        <a href="#editions">向下探索 <i aria-hidden="true"></i></a>
       </div>
     </section>
 
-    <section class="install" id="install" aria-labelledby="install-title">
-      <div class="install-copy">
-        <p class="eyebrow">FROM DMG TO APPLICATIONS</p>
-        <h2 id="install-title">拖一下，<br>就装好了。</h2>
-        <ol class="install-steps">
-          <li><span>1</span><div><strong>下载并打开 DMG</strong><p>安装包仅支持 Apple Silicon Mac。</p></div></li>
-          <li><span>2</span><div><strong>把 Personal OS 拖进 Applications</strong><p>安装后从“应用程序”启动，不要直接在安装盘中运行。</p></div></li>
-          <li><span>3</span><div><strong>推出安装盘，开始使用</strong><p>首次如被安全提示拦截，在 Finder 中右键 Personal OS，选择“打开”，再确认一次。</p></div></li>
+    <section class="editions light-section" id="editions" aria-labelledby="editions-title">
+      <div class="section-shell">
+        <div class="section-heading" data-reveal>
+          <div><p class="eyebrow dark">ONE SYSTEM · TWO WAYS IN</p><h2 id="editions-title">同一套认知系统，<br>两种进入方式。</h2></div>
+          <p>想要独立、完整的桌面体验，选择 macOS App；已经使用 DSH，就把同一个工作台作为插件接入。版本和下载地址均从正式 Release 实时读取。</p>
+        </div>
+
+        <div class="edition-grid" id="download">
+          <article class="edition edition-mac" data-reveal>
+            <div class="edition-art titanium-art" aria-hidden="true"></div>
+            <div class="edition-content">
+              <div class="edition-topline"><span>01 / NATIVE APP</span><img src="assets/personal-os-icon.png" alt="" width="52" height="52"></div>
+              <h3>Personal OS<br>for macOS</h3>
+              <p>独立数据空间、完整工作台与灵动胶囊。适合把 Personal OS 作为日常认知中枢。</p>
+              <div class="edition-specs"><span>独立窗口</span><span>完整工作台</span><span>原生菜单</span></div>
+              <p class="version-line" id="version-label">正在读取最新 macOS 版本…</p>
+              <div class="download-stack">
+                <a id="download-arm64" class="button button-light" href="https://github.com/liuanye9-lab/personal-os-download/releases/latest" target="_blank" rel="noopener">Apple Silicon <span>下载 DMG ↓</span></a>
+              </div>
+              <div class="edition-links">
+                <a id="checksums-link" href="https://github.com/liuanye9-lab/personal-os-download/releases/latest" target="_blank" rel="noopener">SHA256 校验 ↗</a>
+                <a id="macos-other" href="https://github.com/liuanye9-lab/personal-os-download/releases/latest" target="_blank" rel="noopener">其他 macOS 资产 ↗</a>
+              </div>
+              <p class="release-status" id="release-status" role="status">正在连接发布渠道…</p>
+            </div>
+          </article>
+
+          <article class="edition edition-dsh" id="dsh" data-reveal>
+            <div class="edition-art glass-art" aria-hidden="true"></div>
+            <div class="edition-content">
+              <div class="edition-topline"><span>02 / DSH PLUGIN</span><span class="plugin-mark" aria-hidden="true">P/</span></div>
+              <h3>Personal OS<br>inside DSH</h3>
+              <p>把热点、订阅、精读、笔记与工作流带进已有 DSH 环境。插件数据与独立 App 默认隔离。</p>
+              <div class="edition-specs"><span>原生接入</span><span>同一工作台</span><span>独立数据</span></div>
+              <p class="version-line" id="dsh-version-label">正在读取最新 DSH 版本…</p>
+              <a id="dsh-package" class="button button-dark" href="https://github.com/liuanye9-lab/personal-os-download/releases/latest" target="_blank" rel="noopener">下载插件包 <span>.tgz ↓</span></a>
+              <div class="edition-links dark-links">
+                <a id="dsh-release-page" href="https://github.com/liuanye9-lab/personal-os-download/releases/latest" target="_blank" rel="noopener">插件 Release ↗</a>
+                <a id="dsh-index" href="https://liuanye9-lab.github.io/personal-os-download/dsh/index.json" target="_blank" rel="noopener">索引源 JSON ↗</a>
+              </div>
+              <p class="release-status" id="dsh-release-status" role="status">正在连接插件发布渠道…</p>
+            </div>
+          </article>
+        </div>
+        <p class="release-fallback">如果网络无法读取版本，请打开 <a id="release-page" href="https://github.com/liuanye9-lab/personal-os-download/releases/latest" target="_blank" rel="noopener">GitHub 最新正式 Release ↗</a>。页面不会在读取失败时编造版本号。</p>
+      </div>
+    </section>
+
+    <section class="system-section" id="system" aria-labelledby="system-title">
+      <div class="section-shell">
+        <div class="system-heading" data-reveal>
+          <p class="eyebrow">A CLOSED COGNITION LOOP</p>
+          <h2 id="system-title">信息不再是终点。<br><span>理解与实践，才是。</span></h2>
+        </div>
+        <div class="system-stage">
+          <div class="system-screen" data-reveal>
+            <div class="screen-chrome"><span></span><span></span><span></span><small>PERSONAL OS / NATIVE WORKSPACE</small></div>
+            <img id="flow-image" src="assets/personal-os-feeds.png" alt="情报源与深阅读工作界面" width="1600" height="1000" loading="lazy">
+            <div class="screen-caption"><span id="flow-caption">RSS / YouTube → 原文 → 深阅读</span><small>同一来源 · 同一笔记 · 同一认知节点</small></div>
+          </div>
+          <div class="flow-explorer" data-reveal>
+            <div class="flow-tabs" role="tablist" aria-label="认知流程">
+              <button type="button" role="tab" aria-selected="true" aria-controls="flow-panel" data-flow="discover">01 发现</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="flow-panel" data-flow="understand" tabindex="-1">02 消化</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="flow-panel" data-flow="practice" tabindex="-1">03 实践</button>
+            </div>
+            <article class="flow-panel" id="flow-panel" role="tabpanel" aria-live="polite">
+              <p class="flow-kicker" id="flow-kicker">AI PULSE + UNIVERSAL FEEDS</p>
+              <h3 id="flow-title">热点发现异常，订阅持续追踪。</h3>
+              <p id="flow-description">AI Pulse 负责聚簇、热榜和日报；通用 Feeds 负责 RSS / Atom、OPML 与 YouTube 频道。两条入口都能把同一篇原文送进笔记，不再复制粘贴。</p>
+              <ul id="flow-points"><li>来源、作者与原文链接完整保留</li><li>已读、正文获取与相关度状态可追踪</li><li>一键进入精读，收藏不再是终点</li></ul>
+            </article>
+            <div class="flow-progress" aria-hidden="true"><span id="flow-progress-bar"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="loop-section light-section" aria-labelledby="loop-title">
+      <div class="section-shell">
+        <div class="loop-intro" data-reveal><p class="eyebrow dark">BUILT TO COMPOUND</p><h2 id="loop-title">五个环节，<br>只维护一条证据链。</h2><p>每次摘要都能回到原文，每次公理都来自人的确认，每次实践都等待现实反馈。Personal OS 不用“AI 已理解”替代你的理解。</p></div>
+        <ol class="loop-line" data-reveal>
+          <li><span>01</span><strong>发现</strong><p>AI Pulse 聚簇热点，Feeds 追踪长期主题。</p></li>
+          <li><span>02</span><strong>阅读</strong><p>正文代理与安全回退，保留可回跳锚点。</p></li>
+          <li><span>03</span><strong>消化</strong><p>双语对照、自由批注、苏格拉底追问与费曼复述。</p></li>
+          <li><span>04</span><strong>实践</strong><p>72 小时最小实验，到期由人回填现实反馈。</p></li>
+          <li><span>05</span><strong>执行</strong><p>个人 Skill 与 Goal Linter 守住工作流派发边界。</p></li>
         </ol>
-      </div>
-      <figure class="installer-figure">
-        <img src="./assets/personal-os-installer.png" alt="Personal OS 品牌安装盘，带拖拽箭头、安装步骤和首次打开提示" width="720" height="440">
-        <figcaption>Personal OS 安装盘</figcaption>
-      </figure>
-    </section>
-
-    <section class="download" id="download" aria-labelledby="download-title">
-      <div class="download-product">
-        <img src="./assets/personal-os-icon.png" alt="" width="80" height="80">
-        <div>
-          <p class="download-kicker">PERSONAL OS FOR MAC</p>
-          <h2 id="download-title">现在开始，留下一个窗口。</h2>
-          <p id="version-label">正在读取最新版本…</p>
+        <div class="principle-band" data-reveal>
+          <blockquote>“AI 可以加速整理，<br>但不能替你确认现实。”</blockquote>
+          <div><span>LOCAL-FIRST</span><span>HUMAN-ONLY GATE</span><span>SOURCE-BOUND</span></div>
         </div>
       </div>
-      <div class="download-actions">
-        <a id="download-card-button" class="button button-light" href="https://github.com/liuanye9-lab/personal-os-download/releases/latest">下载 Personal OS</a>
-        <div class="download-links"><a id="release-notes" href="https://github.com/liuanye9-lab/personal-os-download/releases/latest" target="_blank" rel="noreferrer">发布说明</a><a id="checksum-link" href="https://github.com/liuanye9-lab/personal-os-download/releases/latest" target="_blank" rel="noreferrer">SHA256 校验文件</a></div>
-      </div>
-      <p id="release-status" class="release-status" role="status">正在连接 GitHub Releases…</p>
     </section>
 
-    <section class="dsh" id="dsh" aria-labelledby="dsh-title">
-      <div class="dsh-copy">
-        <p class="eyebrow">DEEPSEEK HARNESS</p>
-        <h2 id="dsh-title">把 Personal OS<br>带进 DSH。</h2>
-        <p>在同一个窗口保存文本、整理工作上下文，或从当前页面发起一次采集。</p>
+    <section class="install-section" id="install" aria-labelledby="install-title">
+      <div class="section-shell">
+        <div class="section-heading install-heading" data-reveal>
+          <div><p class="eyebrow">FROM DOWNLOAD TO ORBIT</p><h2 id="install-title">安装，保持简单。<br>边界，保持清楚。</h2></div>
+          <p>两种版本共用产品能力，但使用各自的运行方式和数据空间。按你的现有环境选择，不必重复迁移。</p>
+        </div>
+        <div class="install-grid">
+          <article class="install-route" data-reveal>
+            <span class="route-number">01</span><h3>macOS App</h3>
+            <ol><li><strong>确认系统与芯片</strong><p>当前安装包支持 Apple Silicon 与 macOS 13+。</p></li><li><strong>打开并拖入应用程序</strong><p>校验和可在 Release 的 .sha256 文件中核对。</p></li><li><strong>进入完整工作台</strong><p>当前为 ad-hoc 签名；如被安全提示拦截，在 Finder 中右键选择「打开」。</p></li></ol>
+            <a href="#download">选择 macOS 下载 ↑</a>
+          </article>
+          <article class="install-route dsh-route" data-reveal>
+            <span class="route-number">02</span><h3>DSH 插件</h3>
+            <p class="route-explanation">在 DSH 的「添加插件」中粘贴完整 <code>.tgz</code> 地址；支持索引源的入口可使用 <code>dsh/index.json</code>。</p>
+            <div class="copy-field"><code id="dsh-command">正在读取最新插件包地址…</code><button id="copy-dsh-command" type="button" disabled>复制</button></div>
+            <p id="copy-status" class="copy-status" role="status">仅在读取成功后复制，避免把旧版本带入安装。</p>
+            <a href="#dsh">查看插件下载 ↑</a>
+          </article>
+        </div>
       </div>
-      <div class="dsh-install">
-        <div class="dsh-step"><span>1</span><p>打开 DSH，进入“插件”页，点击“添加插件”。</p></div>
-        <div class="dsh-step"><span>2</span><p>粘贴下面的 <code>.tgz</code> 地址。已有旧版时，先卸载旧版再安装。</p></div>
-        <div class="copy-field"><code id="dsh-spec">正在读取插件地址…</code><button id="copy-spec" data-copy-target="dsh-spec" type="button" disabled>复制</button></div>
-        <div class="dsh-step"><span>3</span><p>安装成功后点击“立即启用”。插件页应显示 Personal OS 为“运行中”。</p></div>
-        <p id="copy-status" class="copy-status" aria-live="polite"></p>
+    </section>
+
+    <section class="closing-scene" aria-labelledby="closing-title">
+      <div class="closing-backdrop" aria-hidden="true"></div>
+      <div class="closing-content" data-reveal>
+        <p class="eyebrow">YOUR KNOWLEDGE, IN ORBIT</p>
+        <h2 id="closing-title">下一次信息到来时，<br>让它真正留下什么。</h2>
+        <p>从一条热点开始，到一个经过现实验证的认知节点结束。</p>
+        <div class="closing-actions"><a class="button button-primary" href="#download">下载 Personal OS <span>↓</span></a><a class="text-link" href="https://github.com/liuanye9-lab/personal-os-download" target="_blank" rel="noopener">查看项目与文档 ↗</a></div>
+      </div>
+    </section>
+
+    <section class="faq-section light-section" aria-labelledby="faq-title">
+      <div class="section-shell faq-shell">
+        <div><p class="eyebrow dark">CLEAR BY DESIGN</p><h2 id="faq-title">下载之前，<br>你可能想知道。</h2></div>
+        <div class="faq-list">
+          <details><summary>macOS App 与 DSH 插件的数据会共用吗？<span>＋</span></summary><p>默认使用各自的数据空间，互不覆盖。这样可以先试用一种版本，再决定是否迁移。</p></details>
+          <details><summary>页面上的版本号从哪里来？<span>＋</span></summary><p>浏览器直接读取公开 GitHub Releases 最新正式版。网络失败时会明确提示，并提供 Release 页面作为回退。</p></details>
+          <details><summary>AI Pulse 是否会自动替你完成全部精读？<span>＋</span></summary><p>不会。热点收藏先保留来源与内容；双语、批注、复述、蒸馏和实践都由你在工作台中继续推进，关键认知与写入边界保留人工确认。</p></details>
+          <details><summary>项目里的 qiaomu / SubCast 是直接搬进来的吗？<span>＋</span></summary><p>不是。许可清晰的 MIT 内容经过适配，GPL / AGPL 项目仅借鉴抽象产品方向，深阅读与订阅由 Personal OS 原生实现并保留许可边界。</p></details>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <a class="footer-brand" href="#top"><img src="./assets/personal-os-logo.png" alt="Personal OS"></a>
-    <p>Mac 上的一层安静工作空间。</p>
-    <nav aria-label="项目链接"><a href="https://github.com/liuanye9-lab/my-personal-os" target="_blank" rel="noreferrer">GitHub</a><a href="https://github.com/liuanye9-lab/personal-os-download/releases/latest" target="_blank" rel="noreferrer">Releases</a></nav>
+    <a class="footer-brand" href="#top"><img src="assets/personal-os-logo.png" alt="Personal OS"></a>
+    <p>本地优先 · 来源可追 · 人类确认</p>
+    <nav aria-label="页脚导航"><a href="#download">下载</a><a href="#install">安装</a><a href="https://github.com/liuanye9-lab/personal-os-download" target="_blank" rel="noopener">GitHub ↗</a></nav>
+    <small>© <span id="current-year">2026</span> Personal OS</small>
   </footer>
-  <script type="module" src="./site.mjs"></script>
 </body>
 </html>

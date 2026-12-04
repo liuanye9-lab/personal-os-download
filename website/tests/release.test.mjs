@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { pluginSpec, releaseVersion, selectArm64Download, selectChecksum, selectPluginDownload } from '../release.mjs'
+import { createReleaseReport, loadRelease, pluginSpec, releaseVersion, selectArm64Download, selectChecksum, selectPluginDownload } from '../release.mjs'
 
 const asset = (name, extra = {}) => ({
   name, state: 'uploaded', browser_download_url: `https://github.com/download/${name}`, ...extra,
@@ -47,4 +47,31 @@ test('DSH index produces a pinned monorepo Git install spec', () => {
   assert.equal(pluginSpec(index), `git+https://github.com/liuanye9-lab/personal-os-download.git#${commit}&path:/dsh-plugin`)
   assert.equal(pluginSpec({ plugins: [] }), '')
   assert.equal(pluginSpec({ plugins: [{ name: 'personal-os-dsh', versions: [{ source: { type: 'git', url: 'http://unsafe', commit, path: 'dsh-plugin' } }] }] }), '')
+})
+
+test('release report keeps App and DSH on their independent real version lines', () => {
+  const release = {
+    tag_name: 'v0.15.3', html_url: 'https://github.com/release/v0.15.3', assets: [
+      asset('Personal-OS-0.15.3-arm64.dmg', { size: 133 * 1024 * 1024 }),
+      asset('Personal-OS-0.15.3-arm64.dmg.sha256'),
+      asset('Personal-OS-0.15.3-x64.dmg'),
+      asset('personal-os-dsh-0.2.3.tgz'),
+      asset('personal-os-dsh-0.2.4.tgz', { size: 769 * 1024 }),
+      asset('personal-os-dsh-0.2.4.tgz.sha256'),
+    ],
+  }
+  const report = createReleaseReport(release)
+  assert.equal(report.macos.version, '0.15.3')
+  assert.equal(report.macos.primary.name, 'Personal-OS-0.15.3-arm64.dmg')
+  assert.equal(report.dsh.version, '0.2.4')
+  assert.equal(report.dsh.primary.name, 'personal-os-dsh-0.2.4.tgz')
+  assert.equal(report.dsh.checksum.name, 'personal-os-dsh-0.2.4.tgz.sha256')
+  assert.deepEqual(report.warnings, [])
+})
+
+test('release loader degrades honestly without inventing a version or download', async () => {
+  const report = await loadRelease(async () => ({ ok: false, status: 503 }))
+  assert.equal(report.macos, null)
+  assert.equal(report.dsh, null)
+  assert.match(report.warnings[0], /503/)
 })

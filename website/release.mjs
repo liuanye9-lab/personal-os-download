@@ -50,3 +50,38 @@ export async function loadLatestRelease(fetcher = fetch) {
   if (!response.ok) throw new Error(`GitHub Release query failed: ${response.status}`)
   return response.json()
 }
+
+export function createReleaseReport(release) {
+  const version = releaseVersion(release)
+  const releaseUrl = release?.html_url || LATEST_RELEASE_URL
+  const installer = version ? selectArm64Download(release) : null
+  const plugin = version ? selectPluginDownload(release) : null
+  const warnings = []
+  if (!version) warnings.push('未读取到正式 Release 版本')
+  if (version && !installer) warnings.push('正式 Release 中未找到已上传的 ARM64 安装包')
+  if (version && !plugin) warnings.push('正式 Release 中未找到已上传的 DSH 插件包')
+  return {
+    macos: { version, primary: installer, checksum: selectChecksum(release, installer), releaseUrl },
+    dsh: {
+      version: plugin?.name.match(/^personal-os-dsh-(\d+\.\d+\.\d+)\.tgz$/)?.[1] || '',
+      primary: plugin,
+      checksum: selectChecksum(release, plugin),
+      releaseUrl,
+    },
+    releaseUrl,
+    warnings,
+  }
+}
+
+export async function loadRelease(fetcher = fetch) {
+  try {
+    return createReleaseReport(await loadLatestRelease(fetcher))
+  } catch (error) {
+    return {
+      macos: null,
+      dsh: null,
+      releaseUrl: LATEST_RELEASE_URL,
+      warnings: [error instanceof Error ? error.message : '发布渠道暂时不可用'],
+    }
+  }
+}
