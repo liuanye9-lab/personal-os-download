@@ -27,6 +27,17 @@ window.__ModuleLoader__.load({
 
     const isDark = () => document.body.hasAttribute('data-ds-dark-theme')
 
+    async function remoteValue(invoke) {
+      const outcome = await invoke()
+      if (outcome?.ok === false) {
+        throw new Error(outcome.error?.message || 'Personal OS 连接失败')
+      }
+      if (outcome?.ok !== true || !outcome.value || typeof outcome.value !== 'object') {
+        throw new Error('DSH 本地连接桥接返回格式无效')
+      }
+      return outcome.value
+    }
+
     function PersonalOSIcon(props) {
       const size = (props && props.size) || 18
       return h('span', {
@@ -312,8 +323,8 @@ window.__ModuleLoader__.load({
       ctx.inject(['remote.personalOS'], ctx => {
         const bridge = {
           frame: null, frameRevision: 0, sending: false, sessions: null, uiSession: null,
-          connect: () => ctx.remote.personalOS.connect(),
-          retry: () => ctx.remote.personalOS.retry(),
+          connect: () => remoteValue(() => ctx.remote.personalOS.connect()),
+          retry: () => remoteValue(() => ctx.remote.personalOS.retry()),
           postTheme() {
             if (!this.frame?.contentWindow) return
             this.frame.contentWindow.postMessage({ type: 'personal-os:theme', dark: isDark() }, API)

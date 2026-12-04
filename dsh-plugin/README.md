@@ -6,7 +6,7 @@
 
 ### 方式一：DSH 客户端直装（推荐）
 
-在 DSH 的「插件 → 添加插件」中粘贴 Release 的 `.tgz` 安装包地址（例如 `personal-os-dsh-0.2.3.tgz`）。
+在 DSH 的「插件 → 添加插件」中粘贴 Release 的 `.tgz` 安装包地址（例如 `personal-os-dsh-0.2.4.tgz`）。
 
 ### 方式二：命令行安装
 
