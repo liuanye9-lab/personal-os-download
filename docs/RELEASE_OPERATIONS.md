@@ -70,12 +70,12 @@ Personal OS 是完整 Electron 应用。融合工作台会如实显示个人服�
 在 DSH 的“插件 → 添加插件”中粘贴 Release 里的 `.tgz` 完整地址，例如：
 
 ```text
-https://github.com/liuanye9-lab/personal-os-download/releases/download/v0.15.3/personal-os-dsh-0.2.2.tgz
+https://github.com/liuanye9-lab/personal-os-download/releases/download/v0.15.3/personal-os-dsh-0.2.3.tgz
 ```
 
 已有旧版时，先卸载旧版再安装。安装成功后点击“立即启用”，插件页应显示 Personal OS 为“运行中”。不要把 `dsh/index.json` 粘到“添加插件”。
 
-0.2.2 起，左侧 Personal OS 面板通过 DSH 主进程连接本机工作台，不再由渲染页直接跨域请求。服务已运行时直接复用；未运行时会从已安装的 Personal OS 运行目录自动启动，无需手动执行 `uv run pos serve`。如果缺少运行组件或 8765 被其他服务占用，面板会显示具体原因，不再统一假报“未连接”。
+0.2.3 起，DSH 远程连接协议作为正式依赖自动安装，安装包同时自携 Personal OS 后端、已构建工作台、数据库迁移与锁定的 Python 依赖清单，不再依赖开发机源码目录或全局 `node_modules`。打开左侧 Personal OS 时会复用健康服务，或从插件内置 `runtime` 自动启动；首次准备期间持续显示进度并自动刷新，无需手动执行终端命令。如果 8765 被其他服务占用或启动失败，面板会显示具体原因。
 
 定时任务的 `timing` 必须遵守当前 DSH 官方 selector 契约：每日任务使用 `kind + daily`，Cron 任务使用 `kind + cron`，时区字段为 `time_zone`。修改后必须在真实 DSH Desktop 中安装并启用验证，不能只运行 mock 测试。
 

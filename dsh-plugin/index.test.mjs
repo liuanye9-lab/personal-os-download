@@ -117,8 +117,13 @@ test('DSH connector starts the installed runtime only after an offline health ch
       return child
     },
   })
-  const result = await connector.connect()
+  const initial = await connector.connect()
+  assert.equal(initial.state, 'starting')
+  assert.ok(connector.starting, 'first-run installation must continue in the background')
+  const result = await connector.starting
   assert.equal(result.ready, true)
+  const connected = await connector.connect()
+  assert.equal(connected.ready, true)
   assert.equal(launches.length, 1)
   assert.equal(launches[0].command, '/mock/uv')
   assert.deepEqual(launches[0].args.slice(0, 4), ['run', '--directory', root, 'pos'])
@@ -148,8 +153,12 @@ test('DSH connector reports a missing runtime instead of looping retries', async
     fetchImpl: async () => { throw new TypeError('fetch failed') },
     spawnImpl: () => { spawned += 1 },
   })
-  const result = await connector.connect()
+  const initial = await connector.connect()
+  assert.equal(initial.state, 'starting')
+  const result = await connector.starting
   assert.equal(result.ready, false)
   assert.equal(result.state, 'runtime-missing')
+  const repeated = await connector.connect()
+  assert.equal(repeated.state, 'runtime-missing')
   assert.equal(spawned, 0)
 })

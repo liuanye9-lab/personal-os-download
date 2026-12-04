@@ -25,7 +25,8 @@ function resolveProjectRoot(
 }
 
 function installedProjectRoot(env = process.env) {
-  return resolveProjectRoot(env.PERSONAL_OS_PROJECT_ROOT, path.resolve(pluginDir, '..'), [
+  return resolveProjectRoot(env.PERSONAL_OS_PROJECT_ROOT, path.join(pluginDir, 'runtime'), [
+    path.resolve(pluginDir, '..'),
     path.join(homedir(), 'Desktop', 'personal os'),
     path.join(homedir(), 'personal os'),
   ])
@@ -84,6 +85,7 @@ export class LocalPersonalOS {
     this.uv = options.uv === undefined ? findUv(this.env) : options.uv
     this.exists = options.existsImpl || existsSync
     this.starting = null
+    this.lastResult = null
     this.child = null
     this.childError = null
   }
@@ -154,7 +156,7 @@ export class LocalPersonalOS {
   }
 
   async waitUntilReady() {
-    for (let attempt = 0; attempt < 80; attempt += 1) {
+    for (let attempt = 0; attempt < 1200; attempt += 1) {
       const health = await this.health()
       if (health.ready) return health
       if (health.state !== 'offline') return health
@@ -166,14 +168,20 @@ export class LocalPersonalOS {
       }
       await delay(250)
     }
-    return { ready: false, state: 'starting', message: 'Personal OS 仍在启动，请稍后重试' }
+    return { ready: false, state: 'start-timeout', message: 'Personal OS 准备超时；请查看 ~/.personal-os-dsh/logs/dsh-backend.log 后重试' }
+  }
+
+  startingResult() {
+    return { ready: false, state: 'starting', message: '正在准备 Personal OS 本机组件；首次安装可能需要几分钟' }
   }
 
   async connect() {
     const current = await this.health()
     if (current.ready || current.state !== 'offline') return current
-    if (this.starting) return this.starting
-    this.starting = (async () => {
+    if (this.starting) return this.startingResult()
+    if (this.lastResult && !this.lastResult.ready) return this.lastResult
+    this.lastResult = null
+    const pending = (async () => {
       if (!this.child) {
         try {
           const failure = this.launch()
@@ -184,11 +192,21 @@ export class LocalPersonalOS {
       }
       return this.waitUntilReady()
     })()
-    try {
-      return await this.starting
-    } finally {
-      this.starting = null
-    }
+    this.starting = pending
+    pending.then(result => {
+      this.lastResult = result
+    }).catch(error => {
+      this.lastResult = { ready: false, state: 'launch-failed', message: `Personal OS 启动失败：${error.message}` }
+    }).finally(() => {
+      if (this.starting === pending) this.starting = null
+    })
+    return this.startingResult()
+  }
+
+  async retry() {
+    if (this.starting) return this.startingResult()
+    this.lastResult = null
+    return this.connect()
   }
 }
 
@@ -207,10 +225,18 @@ class PersonalOSService extends TypertRemoteService {
   async connect() {
     return this.connector.connect()
   }
+
+  async retry() {
+    return this.connector.retry()
+  }
 }
 
 Remote('connect')(PersonalOSService.prototype.connect, {
   name: 'connect', private: false, static: false,
+  addInitializer(fn) { fn.call(Object.create(PersonalOSService.prototype)) },
+})
+Remote('retry')(PersonalOSService.prototype.retry, {
+  name: 'retry', private: false, static: false,
   addInitializer(fn) { fn.call(Object.create(PersonalOSService.prototype)) },
 })
 

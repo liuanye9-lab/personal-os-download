@@ -1,0 +1,9 @@
+{
+  "employees": {
+    "xiaoye": { "provider": "dsh", "model": "deepseek-v4.1-flash" },
+    "qingcheng": { "provider": "dsh", "model": "deepseek-v4.1-flash" },
+    "mingli": { "provider": "dsh", "model": "deepseek-v4.1-flash" },
+    "luban": { "provider": "dsh", "model": "deepseek-v4.1-flash" },
+    "tiemian": { "provider": "dsh", "model": "deepseek-v4.1-flash" }
+  }
+}

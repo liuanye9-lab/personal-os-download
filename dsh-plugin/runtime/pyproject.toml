@@ -1,0 +1,50 @@
+[project]
+name = "personal-os"
+version = "0.1.0"
+description = "Local-first Personal OS: HumanOS + AgentOS + personal-os-mcp"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "pydantic>=2.9",
+  "typer>=0.12",
+  "httpx>=0.27",
+  "fastmcp>=2.12,<3",
+  "PyYAML>=6.0",
+  "lark-oapi>=1.9,<2",
+  "trafilatura>=2.0",
+  "markdownify>=0.13",
+  "yt-dlp>=2024.10.22",
+  "opencc-python-reimplemented>=0.1.7",
+  "pypdf>=6.20",
+  "defusedxml>=0.7.1",
+  "python-multipart>=0.0.27",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+rsi = ["evoagentx"]
+ingest-browser = ["playwright>=1.49"]
+transcribe = ["faster-whisper>=1.1", "imageio-ffmpeg>=0.6"]
+transcribe-mlx = ["mlx-whisper>=0.4", "imageio-ffmpeg>=0.6"]
+transcribe-funasr = ["funasr>=1.2", "imageio-ffmpeg>=0.6"]
+
+[project.scripts]
+pos = "personal_os.cli:main"
+personal-os-api = "personal_os.api:run"
+personal-os-mcp = "personal_os.mcp_server:serve"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/personal_os"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"migrations" = "personal_os/migrations"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["real_provider: exercise the real provider router instead of the unit-test transport stubs"]

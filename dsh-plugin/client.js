@@ -12,6 +12,11 @@ window.__ModuleLoader__.load({
         service: 'personalOS', namespace: 'personalOS', method: 'connect',
         invocation: { kind: 'direct' }, parameters: [], result: { mode: 'src-json' },
         cancellation: { parameter: 'signal' },
+      }, {
+        id: 'personal-os-dsh#personalOS/retry',
+        service: 'personalOS', namespace: 'personalOS', method: 'retry',
+        invocation: { kind: 'direct' }, parameters: [], result: { mode: 'src-json' },
+        cancellation: { parameter: 'signal' },
       }],
     }
     const referenceTools = new Map([
@@ -34,24 +39,42 @@ window.__ModuleLoader__.load({
       const request = React.useRef(0)
       const [status, setStatus] = React.useState('checking')
       const [message, setMessage] = React.useState('')
-      const check = React.useCallback(async () => {
+      const check = React.useCallback(async (manual = false) => {
         const revision = ++request.current
         setStatus('checking')
-        setMessage('')
+        if (manual) setMessage('')
         try {
-          const result = await bridge.connect()
-          if (request.current !== revision) return
-          setStatus(result?.ready === true ? 'ready' : 'offline')
-          setMessage(result?.message || '本机 Personal OS 尚未连接')
+          const result = await (manual && bridge.retry ? bridge.retry() : bridge.connect())
+          if (request.current !== revision) return result
+          if (result?.state === 'starting') {
+            setStatus('checking')
+            setMessage(result.message || '正在准备本机组件')
+          } else {
+            setStatus(result?.ready === true ? 'ready' : 'offline')
+            setMessage(result?.message || '本机 Personal OS 尚未连接')
+          }
+          return result
         } catch (error) {
-          if (request.current !== revision) return
-          setStatus('offline')
-          setMessage(error?.message || 'DSH 本地连接桥接不可用')
+          if (request.current === revision) {
+            setStatus('offline')
+            setMessage(error?.message || 'DSH 本地连接桥接不可用')
+          }
+          return { ready: false, state: 'error' }
         }
       }, [bridge])
       React.useEffect(() => {
-        void check()
-        return () => { request.current += 1 }
+        let cancelled = false
+        let timer = null
+        const poll = async () => {
+          const result = await check()
+          if (!cancelled && result?.state === 'starting') timer = setTimeout(poll, 2000)
+        }
+        void poll()
+        return () => {
+          cancelled = true
+          if (timer) clearTimeout(timer)
+          request.current += 1
+        }
       }, [check])
       const attachFrame = React.useCallback(frame => {
         if (!frame && bridge.frame === frameRef.current) bridge.frame = null
@@ -82,17 +105,16 @@ window.__ModuleLoader__.load({
           }, 'P'),
           h('p', { role: 'status', style: { fontWeight: 600, fontSize: 15, margin: '0 0 8px' } },
             status === 'checking' ? '正在连接并启动本机 Personal OS…' : 'Personal OS 尚未连接'),
-          status === 'offline' && h(React.Fragment, null,
-            h('p', { style: { fontSize: 13, color: dark ? '#A5A5AD' : '#64646B', margin: '0 0 18px' } }, message),
-            h('button', {
-              type: 'button', onClick: check,
-              style: {
-                font: 'inherit', fontSize: 13, fontWeight: 600,
-                color: dark ? '#131316' : '#FFFFFF',
-                background: dark ? '#78D7AE' : '#237A57',
-                border: 0, borderRadius: 10, padding: '8px 18px', cursor: 'pointer',
-              },
-            }, '重试连接'))))
+          message && h('p', { style: { fontSize: 13, color: dark ? '#A5A5AD' : '#64646B', margin: '0 0 18px' } }, message),
+          status === 'offline' && h('button', {
+            type: 'button', onClick: () => { void check(true) },
+            style: {
+              font: 'inherit', fontSize: 13, fontWeight: 600,
+              color: dark ? '#131316' : '#FFFFFF',
+              background: dark ? '#78D7AE' : '#237A57',
+              border: 0, borderRadius: 10, padding: '8px 18px', cursor: 'pointer',
+            },
+          }, '重试连接')))
       }
       return h('iframe', {
         ref: attachFrame,
@@ -291,6 +313,7 @@ window.__ModuleLoader__.load({
         const bridge = {
           frame: null, frameRevision: 0, sending: false, sessions: null, uiSession: null,
           connect: () => ctx.remote.personalOS.connect(),
+          retry: () => ctx.remote.personalOS.retry(),
           postTheme() {
             if (!this.frame?.contentWindow) return
             this.frame.contentWindow.postMessage({ type: 'personal-os:theme', dark: isDark() }, API)

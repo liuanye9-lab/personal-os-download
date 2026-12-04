@@ -1,0 +1,10 @@
+[
+  {"id": "daxue-benmo", "classic": "《大学》", "quote": "物有本末，事有终始，知所先后，则近道矣。"},
+  {"id": "daxue-shensi", "classic": "《中庸》", "quote": "博学之，审问之，慎思之，明辨之，笃行之。"},
+  {"id": "daodejing-zizhi", "classic": "《道德经》", "quote": "知人者智，自知者明。胜人者有力，自胜者强。"},
+  {"id": "daodejing-sun", "classic": "《道德经》", "quote": "为学日益，为道日损。损之又损，以至于无为。"},
+  {"id": "sunzi-zhiji", "classic": "《孙子兵法》", "quote": "知彼知己，百战不殆；不知彼而知己，一胜一负；不知彼，不知己，每战必殆。"},
+  {"id": "chuanxilu-xingzhi", "classic": "《传习录》", "quote": "知是行之始，行是知之成。"},
+  {"id": "chuanxilu-xinjili", "classic": "《传习录》", "quote": "心即理也。天下又有心外之事，心外之理乎？"},
+  {"id": "lunyu-xuesi", "classic": "《论语》", "quote": "学而不思则罔，思而不学则殆。"}
+]
