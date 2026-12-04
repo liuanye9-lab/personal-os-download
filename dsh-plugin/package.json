@@ -1,6 +1,6 @@
 {
   "name": "personal-os-dsh",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Personal OS left global workspace, official DSH schedules, theme sync, thought overlay and read-only session bridge",
   "type": "module",
   "main": "index.js",
@@ -39,15 +39,22 @@
     "client": {
       "platform": "web",
       "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-api-gateway",
+        "@deepseek-ai/dsh-client-connection",
         "@deepseek-ai/dsh-client-ui-layout",
         "@deepseek-ai/dsh-client-ui-sidebar"
       ]
     }
   },
   "peerDependencies": {
+    "@deepseek-ai/dsh-typert-protocol": "0.2.1-rc.2 || 0.2.1-rc.3 || 0.2.1-rc.4 || 0.2.1-rc.5 || 0.2.2-rc.1 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.4 || 0.2.2-rc.5",
     "dsh-better-sidebar": ">=0.28.2 <1"
   },
   "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-typert-protocol": {
+      "optional": true
+    },
     "dsh-better-sidebar": {
       "optional": true
     }

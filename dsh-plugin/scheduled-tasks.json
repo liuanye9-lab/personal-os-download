@@ -13,7 +13,6 @@
     "target": {
       "kind": "new_once",
       "create": {
-        "cwd": "/Users/lay/Desktop/personal os",
         "agentPreset": "personal-os-xiaoye"
       }
     }
@@ -28,11 +27,10 @@
         "time_zone": "Asia/Shanghai"
       }
     },
-    "prompt": "本地 Personal OS 可用时先 GET /api/skills，仅为当前启用的 Skill 调用 POST /api/rsi/propose，JSON 传入 skill_id。如实汇报候选已生成、样本不足或模型失败。候选只留在工作台供本人审阅，不外发，不调用批准接口。",
+    "prompt": "本地 Personal OS 可用时先 GET /api/skills，检查启用中的 Skill 与近期表现（GET /api/rsi/performance），按需生成进化草稿或提示在工作台启动 GEPA 演化。候选只留在工作台供本人审阅，不外发，不调用批准接口。",
     "target": {
       "kind": "new_once",
       "create": {
-        "cwd": "/Users/lay/Desktop/personal os",
         "agentPreset": "personal-os-xiaoye"
       }
     }
@@ -51,7 +49,6 @@
     "target": {
       "kind": "new_once",
       "create": {
-        "cwd": "/Users/lay/Desktop/personal os",
         "agentPreset": "personal-os-xiaoye"
       }
     }

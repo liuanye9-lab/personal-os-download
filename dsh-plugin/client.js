@@ -5,6 +5,15 @@ window.__ModuleLoader__.load({
     const h = React.createElement
     const API = 'http://127.0.0.1:8765'
     const PANEL = 'personal-os'
+    const REMOTE = {
+      package: 'personal-os-dsh',
+      descriptors: [{
+        id: 'personal-os-dsh#personalOS/connect',
+        service: 'personalOS', namespace: 'personalOS', method: 'connect',
+        invocation: { kind: 'direct' }, parameters: [], result: { mode: 'src-json' },
+        cancellation: { parameter: 'signal' },
+      }],
+    }
     const referenceTools = new Map([
       ['source', ['list_sources', 'source_id']],
       ['node', ['list_nodes', 'node_id']],
@@ -22,61 +31,74 @@ window.__ModuleLoader__.load({
 
     function PersonalOSPanel({ bridge }) {
       const frameRef = React.useRef(null)
-      const request = React.useRef(null)
+      const request = React.useRef(0)
       const [status, setStatus] = React.useState('checking')
+      const [message, setMessage] = React.useState('')
       const check = React.useCallback(async () => {
-        request.current?.abort()
-        const controller = new AbortController()
-        request.current = controller
+        const revision = ++request.current
         setStatus('checking')
-        const timeout = setTimeout(() => controller.abort(), 3000)
-        let ready = false
+        setMessage('')
         try {
-          const response = await fetch(`${API}/api/health`, {
-            cache: 'no-store', credentials: 'omit', redirect: 'error', signal: controller.signal,
-          })
-          const data = response.ok ? await response.json() : null
-          ready = data?.name === 'Personal OS' && data.mode === 'local' && data.database?.valid === true
-        } catch {
-          // The local service can be started while this panel remains open.
-        } finally {
-          clearTimeout(timeout)
-          if (request.current === controller) {
-            request.current = null
-            setStatus(ready ? 'ready' : 'offline')
-          }
+          const result = await bridge.connect()
+          if (request.current !== revision) return
+          setStatus(result?.ready === true ? 'ready' : 'offline')
+          setMessage(result?.message || '本机 Personal OS 尚未连接')
+        } catch (error) {
+          if (request.current !== revision) return
+          setStatus('offline')
+          setMessage(error?.message || 'DSH 本地连接桥接不可用')
         }
-      }, [])
+      }, [bridge])
       React.useEffect(() => {
         void check()
-        return () => {
-          const controller = request.current
-          request.current = null
-          controller?.abort()
-        }
+        return () => { request.current += 1 }
       }, [check])
       const attachFrame = React.useCallback(frame => {
         if (!frame && bridge.frame === frameRef.current) bridge.frame = null
         frameRef.current = frame
       }, [bridge])
       if (status !== 'ready') {
+        const dark = isDark()
         return h('section', {
           'aria-busy': status === 'checking',
-          style: { minHeight: '320px', height: '100%', display: 'grid', placeItems: 'center', padding: 24 },
-        }, h('div', { style: { maxWidth: 360, textAlign: 'center', lineHeight: 1.6 } },
-          h('p', { role: 'status', style: { fontWeight: 600 } }, status === 'checking' ? '正在检查本机工作台…' : '本机工作台未连接'),
+          style: {
+            minHeight: '320px', height: '100%', display: 'grid', placeItems: 'center', padding: 28,
+            background: dark ? '#131316' : '#FCFCFD', color: dark ? '#F5F5F7' : '#1D1D1F',
+            fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif',
+          },
+        }, h('div', {
+          style: {
+            maxWidth: 400, textAlign: 'center', lineHeight: 1.65, padding: 28, borderRadius: 16,
+            background: dark ? '#1B1B1F' : '#FFFFFF',
+            border: `1px solid ${dark ? 'rgba(255,255,255,0.09)' : 'rgba(29,29,31,0.09)'}`,
+          },
+        },
+          h('div', {
+            style: {
+              width: 36, height: 36, margin: '0 auto 14px', borderRadius: 10, display: 'grid', placeItems: 'center',
+              background: dark ? 'rgba(120,215,174,0.14)' : 'rgba(35,122,87,0.10)',
+              color: dark ? '#78D7AE' : '#237A57', fontFamily: 'Georgia, serif', fontWeight: 700, fontSize: 18,
+            },
+          }, 'P'),
+          h('p', { role: 'status', style: { fontWeight: 600, fontSize: 15, margin: '0 0 8px' } },
+            status === 'checking' ? '正在连接并启动本机 Personal OS…' : 'Personal OS 尚未连接'),
           status === 'offline' && h(React.Fragment, null,
-            h('p', null, '在项目目录运行 ', h('code', null, 'uv run pos serve'), ' 后重试。'),
+            h('p', { style: { fontSize: 13, color: dark ? '#A5A5AD' : '#64646B', margin: '0 0 18px' } }, message),
             h('button', {
               type: 'button', onClick: check,
-              style: { font: 'inherit', color: 'inherit', background: 'transparent', border: '1px solid currentColor', borderRadius: 8, padding: '6px 14px', cursor: 'pointer' },
+              style: {
+                font: 'inherit', fontSize: 13, fontWeight: 600,
+                color: dark ? '#131316' : '#FFFFFF',
+                background: dark ? '#78D7AE' : '#237A57',
+                border: 0, borderRadius: 10, padding: '8px 18px', cursor: 'pointer',
+              },
             }, '重试连接'))))
       }
       return h('iframe', {
         ref: attachFrame,
         title: 'Personal OS',
         src: API,
-        style: { width: '100%', height: '100%', minHeight: '480px', border: 0, display: 'block', background: isDark() ? '#1E1E1D' : '#FAF9F5' },
+        style: { width: '100%', height: '100%', minHeight: '480px', border: 0, display: 'block', background: isDark() ? '#131316' : '#FCFCFD' },
         allow: "clipboard-read; clipboard-write; fullscreen; microphone 'src'",
         onError: () => setStatus('offline'),
         onLoad: event => {
@@ -95,6 +117,10 @@ window.__ModuleLoader__.load({
       const [busy, setBusy] = React.useState(false)
       const activePanel = props.usePanelInfo ? props.usePanelInfo(info => info.activePanelId) : null
       if (activePanel === PANEL) return null
+      const dark = isDark()
+      const palette = dark
+        ? { bg: '#1B1B1F', input: '#131316', border: 'rgba(255,255,255,0.12)', ink: '#F5F5F7', muted: '#A5A5AD', accent: '#78D7AE', accentInk: '#131316' }
+        : { bg: '#FCFCFD', input: '#FFFFFF', border: 'rgba(29,29,31,0.12)', ink: '#1D1D1F', muted: '#64646B', accent: '#237A57', accentInk: '#FFFFFF' }
       const submit = async event => {
         event.preventDefault()
         if (!text.trim() || busy) return
@@ -116,29 +142,51 @@ window.__ModuleLoader__.load({
       }
       const shellStyle = {
         position: 'absolute', right: 22, bottom: 22, zIndex: 30,
-        fontFamily: 'ui-sans-serif, system-ui, sans-serif', color: '#1E1E1D',
+        fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif',
+        color: palette.ink,
       }
       if (!open) {
         return h('div', { style: shellStyle },
           h('button', {
             type: 'button', onClick: () => { setOpen(true); setStatus('') }, 'aria-label': '打开 Personal OS 念头暂存囊',
-            style: { border: '1px solid rgba(30,30,29,.14)', borderRadius: 999, padding: '9px 14px', background: '#FAF9F5', boxShadow: '0 8px 28px rgba(30,30,29,.12)', cursor: 'pointer', fontSize: 12 },
-          }, 'P · 念头暂存'))
+            style: {
+              border: `1px solid ${palette.border}`, borderRadius: 999, padding: '8px 14px',
+              background: palette.bg, color: palette.ink, boxShadow: '0 8px 24px rgba(0,0,0,.16)',
+              cursor: 'pointer', fontSize: 12, fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 7,
+            },
+          },
+          h('span', { style: { width: 7, height: 7, borderRadius: 999, background: palette.accent, display: 'inline-block' } }),
+          'Personal OS · 念头暂存'))
       }
-      return h('div', { style: { ...shellStyle, width: 300, padding: 14, borderRadius: 16, background: '#FAF9F5', border: '1px solid rgba(30,30,29,.14)', boxShadow: '0 16px 48px rgba(30,30,29,.18)' } },
-        h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 9 } },
-          h('strong', { style: { fontSize: 13 } }, '念头暂存囊'),
-          h('button', { type: 'button', onClick: () => setOpen(false), 'aria-label': '收起念头暂存囊', style: { border: 0, background: 'transparent', cursor: 'pointer', fontSize: 18 } }, '×')),
+      return h('div', {
+        style: {
+          ...shellStyle, width: 312, padding: 14, borderRadius: 16,
+          background: palette.bg, border: `1px solid ${palette.border}`, boxShadow: '0 16px 48px rgba(0,0,0,.24)',
+        },
+      },
+        h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 } },
+          h('strong', { style: { fontSize: 13 } }, '念头暂存'),
+          h('button', { type: 'button', onClick: () => setOpen(false), 'aria-label': '收起念头暂存囊', style: { border: 0, background: 'transparent', color: palette.muted, cursor: 'pointer', fontSize: 18, lineHeight: 1 } }, '×')),
         h('form', { onSubmit: submit },
           h('textarea', {
             value: text, onChange: event => setText(event.target.value), autoFocus: true, rows: 3,
             placeholder: '2 秒记下，不打断当前 DSH 会话',
             'aria-label': '暂存念头内容',
-            style: { width: '100%', boxSizing: 'border-box', resize: 'vertical', border: '1px solid #DDD9D0', borderRadius: 10, padding: 10, background: '#fff', color: '#1E1E1D', font: 'inherit', fontSize: 12 },
+            style: {
+              width: '100%', boxSizing: 'border-box', resize: 'vertical',
+              border: `1px solid ${palette.border}`, borderRadius: 10, padding: 10,
+              background: palette.input, color: palette.ink, font: 'inherit', fontSize: 12.5,
+            },
           }),
-          h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 9 } },
-            h('span', { role: 'status', style: { fontSize: 11, color: '#66625B', flex: 1 } }, status || '仅写入本地 Personal OS'),
-            h('button', { type: 'submit', disabled: !text.trim() || busy, style: { border: 0, borderRadius: 9, padding: '7px 11px', background: '#1E1E1D', color: '#FAF9F5', cursor: 'pointer', fontSize: 12 } }, busy ? '写入中' : '暂存'))))
+          h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 10 } },
+            h('span', { role: 'status', style: { fontSize: 11, color: palette.muted, flex: 1 } }, status || '仅写入本地 Personal OS'),
+            h('button', {
+              type: 'submit', disabled: !text.trim() || busy,
+              style: {
+                border: 0, borderRadius: 9, padding: '7px 13px',
+                background: palette.accent, color: palette.accentInk, cursor: 'pointer', fontSize: 12, fontWeight: 600,
+              },
+            }, busy ? '写入中' : '暂存'))))
     }
 
     function referenceDraft(reference) {
@@ -237,64 +285,68 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function apply(ctx) {
-      const bridge = {
-        frame: null, frameRevision: 0, sending: false, sessions: null, uiSession: null,
-        postTheme() {
-          if (!this.frame?.contentWindow) return
-          this.frame.contentWindow.postMessage({ type: 'personal-os:theme', dark: isDark() }, API)
-        },
-      }
+    async function apply(ctx) {
+      await ctx.remote.$mount(REMOTE)
+      ctx.inject(['remote.personalOS'], ctx => {
+        const bridge = {
+          frame: null, frameRevision: 0, sending: false, sessions: null, uiSession: null,
+          connect: () => ctx.remote.personalOS.connect(),
+          postTheme() {
+            if (!this.frame?.contentWindow) return
+            this.frame.contentWindow.postMessage({ type: 'personal-os:theme', dark: isDark() }, API)
+          },
+        }
 
-      ctx.inject(['sessions', 'uiSession'], sessionCtx => {
-        bridge.sessions = sessionCtx.sessions
-        bridge.uiSession = sessionCtx.uiSession
-        return () => {
-          if (bridge.sessions === sessionCtx.sessions && bridge.uiSession === sessionCtx.uiSession) {
-            bridge.sessions = null
-            bridge.uiSession = null
+        ctx.inject(['sessions', 'uiSession'], sessionCtx => {
+          bridge.sessions = sessionCtx.sessions
+          bridge.uiSession = sessionCtx.uiSession
+          return () => {
+            if (bridge.sessions === sessionCtx.sessions && bridge.uiSession === sessionCtx.uiSession) {
+              bridge.sessions = null
+              bridge.uiSession = null
+            }
+          }
+        })
+
+        const acknowledge = (target, requestId, ok, message) => {
+          target.postMessage({ type: 'personal-os:dsh-bridge-result', requestId, ok, message }, API)
+        }
+        const onMessage = async event => {
+          if (event.origin !== API || !bridge.frame || event.source !== bridge.frame.contentWindow) return
+          const data = event.data
+          if (!data || data.type !== 'personal-os:send-to-dsh') return
+          const requestId = data.requestId
+          if (typeof requestId !== 'string' || !requestId || requestId.length > 128) return
+          if (bridge.sending) {
+            acknowledge(event.source, requestId, false, '正在发送另一条引用，请稍后重试')
+            return
+          }
+          bridge.sending = true
+          try {
+            await submitReference(bridge, referenceDraft(data.reference))
+            acknowledge(event.source, requestId, true, '只读引用已提交到当前 DSH 会话')
+          } catch (error) {
+            acknowledge(event.source, requestId, false, error?.message || '发送失败')
+          } finally {
+            bridge.sending = false
           }
         }
-      })
+        window.addEventListener('message', onMessage)
+        const observer = new MutationObserver(() => bridge.postTheme())
+        observer.observe(document.body, { attributes: true, attributeFilter: ['data-ds-dark-theme'] })
+        ctx.effect(() => () => {
+          window.removeEventListener('message', onMessage)
+          observer.disconnect()
+        })
 
-      const acknowledge = (target, requestId, ok, message) => {
-        target.postMessage({ type: 'personal-os:dsh-bridge-result', requestId, ok, message }, API)
-      }
-      const onMessage = async event => {
-        if (event.origin !== API || !bridge.frame || event.source !== bridge.frame.contentWindow) return
-        const data = event.data
-        if (!data || data.type !== 'personal-os:send-to-dsh') return
-        const requestId = data.requestId
-        if (typeof requestId !== 'string' || !requestId || requestId.length > 128) return
-        if (bridge.sending) {
-          acknowledge(event.source, requestId, false, '正在发送另一条引用，请稍后重试')
-          return
-        }
-        bridge.sending = true
-        try {
-          await submitReference(bridge, referenceDraft(data.reference))
-          acknowledge(event.source, requestId, true, '只读引用已提交到当前 DSH 会话')
-        } catch (error) {
-          acknowledge(event.source, requestId, false, error?.message || '发送失败')
-        } finally {
-          bridge.sending = false
-        }
-      }
-      window.addEventListener('message', onMessage)
-      const observer = new MutationObserver(() => bridge.postTheme())
-      observer.observe(document.body, { attributes: true, attributeFilter: ['data-ds-dark-theme'] })
-      ctx.effect(() => () => {
-        window.removeEventListener('message', onMessage)
-        observer.disconnect()
+        ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL }, () => h(PersonalOSPanel, { bridge })))
+        ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+          name: 'sidebar.panellist', id: PANEL, order: 7, label: () => 'Personal OS',
+        }, PersonalOSIcon))
+        ctx.slots.inject('shell.overlay', () => ctx.slots.register({ name: 'shell.overlay', id: 'personal-os-thoughts' }, ThoughtOverlay))
       })
-
-      ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL }, () => h(PersonalOSPanel, { bridge })))
-      ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-        name: 'sidebar.panellist', id: PANEL, order: 7, label: () => 'Personal OS',
-      }, PersonalOSIcon))
-      ctx.slots.inject('shell.overlay', () => ctx.slots.register({ name: 'shell.overlay', id: 'personal-os-thoughts' }, ThoughtOverlay))
     }
 
-    return { apply, inject: ['slots'], __internals: { PersonalOSPanel, PersonalOSIcon, ThoughtOverlay } }
+    return { apply, inject: ['slots', 'remote'], __internals: { PersonalOSPanel, PersonalOSIcon, ThoughtOverlay } }
   },
 })

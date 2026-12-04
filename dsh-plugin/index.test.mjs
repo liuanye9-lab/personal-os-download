@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { EventEmitter } from 'node:events'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -69,4 +70,86 @@ test('Schedule templates use the official DSH timing selector contract', async (
       assert.equal(timing.cron.time_zone, 'Asia/Shanghai')
     }
   }
+})
+
+test('Shipped DSH manifests never hardcode local user paths', async () => {
+  const patchText = await readFile(new URL('./cordis.patch.yml', import.meta.url), 'utf8')
+  const scheduleText = await readFile(new URL('./scheduled-tasks.json', import.meta.url), 'utf8')
+  assert.doesNotMatch(patchText, /\/Users\//)
+  assert.doesNotMatch(scheduleText, /\/Users\//)
+})
+
+const readyResponse = () => ({
+  ok: true,
+  json: async () => ({ name: 'Personal OS', mode: 'local', database: { valid: true } }),
+})
+
+test('DSH connector reuses a healthy local service without spawning another', async () => {
+  let spawned = 0
+  const connector = new __internals.LocalPersonalOS({
+    fetchImpl: async () => readyResponse(),
+    spawnImpl: async () => { spawned += 1 },
+  })
+  const result = await connector.connect()
+  assert.equal(result.ready, true)
+  assert.equal(spawned, 0)
+})
+
+test('DSH connector starts the installed runtime only after an offline health check', async t => {
+  const root = await runtimeRoot()
+  t.after(() => rm(root, { recursive: true, force: true }))
+  let calls = 0
+  const launches = []
+  const connector = new __internals.LocalPersonalOS({
+    env: { PERSONAL_OS_HOME: path.join(root, 'data') },
+    projectRoot: root,
+    uv: '/mock/uv',
+    existsImpl: () => true,
+    fetchImpl: async () => {
+      calls += 1
+      if (calls === 1) throw new TypeError('fetch failed')
+      return readyResponse()
+    },
+    spawnImpl: (command, args, options) => {
+      launches.push({ command, args, options })
+      const child = new EventEmitter()
+      child.unref = () => {}
+      return child
+    },
+  })
+  const result = await connector.connect()
+  assert.equal(result.ready, true)
+  assert.equal(launches.length, 1)
+  assert.equal(launches[0].command, '/mock/uv')
+  assert.deepEqual(launches[0].args.slice(0, 4), ['run', '--directory', root, 'pos'])
+  assert.equal(launches[0].options.cwd, root)
+  assert.equal(launches[0].options.detached, true)
+  assert.equal(launches[0].options.shell, false)
+  assert.equal(launches[0].options.env.PERSONAL_OS_HOME, path.join(root, 'data'))
+})
+
+test('DSH connector never launches over an unrelated service on port 8765', async () => {
+  let spawned = 0
+  const connector = new __internals.LocalPersonalOS({
+    projectRoot: '/unused',
+    fetchImpl: async () => ({ ok: true, json: async () => ({ name: 'another-service' }) }),
+    spawnImpl: () => { spawned += 1 },
+  })
+  const result = await connector.connect()
+  assert.equal(result.ready, false)
+  assert.equal(result.state, 'identity')
+  assert.equal(spawned, 0)
+})
+
+test('DSH connector reports a missing runtime instead of looping retries', async () => {
+  let spawned = 0
+  const connector = new __internals.LocalPersonalOS({
+    projectRoot: null,
+    fetchImpl: async () => { throw new TypeError('fetch failed') },
+    spawnImpl: () => { spawned += 1 },
+  })
+  const result = await connector.connect()
+  assert.equal(result.ready, false)
+  assert.equal(result.state, 'runtime-missing')
+  assert.equal(spawned, 0)
 })
