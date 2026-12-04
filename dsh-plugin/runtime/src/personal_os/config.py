@@ -42,6 +42,10 @@ def ensure_home() -> Path:
         config.write_text(json.dumps({
             "node_token": secrets.token_urlsafe(32),
             "human_token": secrets.token_urlsafe(32),
+            "settings": {
+                "font_size": 16, "markdown_proxy_enabled": True,
+                "markdown_proxy_channels": ["https://r.jina.ai/", "https://defuddle.md/"],
+            },
             "feishu_cli": os.environ.get("POS_FEISHU_CLI", ""),
             "feishu": {"app_id": "", "verification_token": "", "receive_id": "", "bitable_token": "", "bitable_url": "", "wiki_space_id": "", "wiki_url": "", "bot_url": ""},
             "lay_os": {"enabled": False, "root": "", "vault": ""},

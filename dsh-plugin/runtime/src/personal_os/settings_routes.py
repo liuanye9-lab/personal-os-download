@@ -7,6 +7,7 @@ from fastapi import APIRouter, Body, HTTPException
 from fastapi.responses import FileResponse
 
 from .config import PROJECT_ROOT, home, load_config, save_config
+from .ingestors.markdown_proxy import DEFAULT_CHANNELS, normalize_channels
 from .lay_bridge import connection_status, lay_settings, public_lay_settings
 from .maintenance import export_diagnostic_pack
 from .operations import backup_now, doctor_report
@@ -35,7 +36,15 @@ def public_settings() -> dict:
     font_size = saved.get("font_size", 16)
     if font_size not in ALLOWED_FONT_SIZES:
         font_size = 16
-    return {"font_size": font_size, "allowed_font_sizes": list(ALLOWED_FONT_SIZES)}
+    try:
+        channels = normalize_channels(saved.get("markdown_proxy_channels", list(DEFAULT_CHANNELS)))
+    except ValueError:
+        channels = list(DEFAULT_CHANNELS)
+    return {
+        "font_size": font_size, "allowed_font_sizes": list(ALLOWED_FONT_SIZES),
+        "markdown_proxy_enabled": saved.get("markdown_proxy_enabled", True) is True,
+        "markdown_proxy_channels": channels,
+    }
 
 
 def create_settings_routes() -> APIRouter:
@@ -51,13 +60,26 @@ def create_settings_routes() -> APIRouter:
 
     @router.patch("/settings")
     def patch_settings(payload: dict = Body(...)):
-        if set(payload) != {"font_size"}:
-            raise HTTPException(400, "设置仅支持 font_size")
-        font_size = payload.get("font_size")
-        if isinstance(font_size, bool) or font_size not in ALLOWED_FONT_SIZES:
-            raise HTTPException(400, "正文字号仅支持 14 / 16 / 18 / 20px")
+        allowed = {"font_size", "markdown_proxy_enabled", "markdown_proxy_channels"}
+        if not payload or not set(payload) <= allowed:
+            raise HTTPException(400, "包含不支持的设置字段")
         config = load_config()
-        config["settings"] = {**config.get("settings", {}), "font_size": font_size}
+        settings = dict(config.get("settings", {}))
+        if "font_size" in payload:
+            font_size = payload["font_size"]
+            if isinstance(font_size, bool) or font_size not in ALLOWED_FONT_SIZES:
+                raise HTTPException(400, "正文字号仅支持 14 / 16 / 18 / 20px")
+            settings["font_size"] = font_size
+        if "markdown_proxy_enabled" in payload:
+            if not isinstance(payload["markdown_proxy_enabled"], bool):
+                raise HTTPException(400, "Markdown 代理开关必须是布尔值")
+            settings["markdown_proxy_enabled"] = payload["markdown_proxy_enabled"]
+        if "markdown_proxy_channels" in payload:
+            try:
+                settings["markdown_proxy_channels"] = normalize_channels(payload["markdown_proxy_channels"])
+            except ValueError as exc:
+                raise HTTPException(400, str(exc)) from exc
+        config["settings"] = settings
         save_config(config)
         return public_settings()
 

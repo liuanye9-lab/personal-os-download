@@ -17,6 +17,7 @@ from .digest_routes import create_digest_routes
 from .dataset_routes import create_dataset_routes
 from .document_routes import create_document_routes
 from .ai_routes import create_ai_routes
+from .ai_pulse import create_ai_pulse_routes
 from .capsule_routes import build_capsule_summary, create_capsule_routes
 from .bi_routes import create_bi_routes
 from .conflict_routes import create_conflict_routes
@@ -25,6 +26,7 @@ from .feishu import FeishuBridge
 from .feishu_routes import create_feishu_routes
 from .feishu_runtime import FeishuRuntime
 from .feishu_worker import feishu_lifespan
+from .feed_routes import create_feed_routes, feeds_lifespan
 from .ingest_routes import create_ingest_routes
 from .knowledge_routes import create_knowledge_routes
 from .lay_bridge import LayBridgeError
@@ -35,6 +37,8 @@ from .memory_routes import create_memory_routes
 from .eval_routes import create_eval_routes
 from .gepa_routes import create_gepa_routes
 from .premortem_routes import create_premortem_routes
+from .reading_routes import create_reading_routes
+from .skill_import_routes import create_skill_import_routes
 from .human_gate import HumanGateError, KillSwitchEngaged, audit, kill_switch_state, require_human, set_kill_switch
 from .providers import ProviderError, ProviderRouter
 from .rsi import RsiRunner
@@ -53,7 +57,7 @@ from .workflow_routes import create_workflow_routes, workflow_lifespan
 @asynccontextmanager
 async def lifespan(application: FastAPI):
     UrlIngestionManager(os_service).recover_interrupted()
-    async with feishu_lifespan(application), workflow_lifespan(os_service), maintenance_lifespan(os_service.db):
+    async with feishu_lifespan(application), workflow_lifespan(os_service), maintenance_lifespan(os_service.db), feeds_lifespan(os_service):
         yield
 
 
@@ -71,6 +75,10 @@ app.add_middleware(LocalHandshakeMiddleware, service_getter=lambda: os_service)
 bridge = FeishuBridge(os_service.db)
 register_change_events(app)
 app.include_router(create_ai_routes(lambda: os_service))
+app.include_router(create_ai_pulse_routes(lambda: os_service))
+app.include_router(create_feed_routes(lambda: os_service))
+app.include_router(create_reading_routes(lambda: os_service))
+app.include_router(create_skill_import_routes())
 app.include_router(create_asset_routes(lambda: os_service))
 app.include_router(create_capsule_routes(lambda: os_service))
 app.include_router(create_feishu_routes(lambda: os_service, lambda: bridge))
@@ -105,7 +113,7 @@ HumanToken = str  # X-Human-Token: the local human token from `pos human-token`;
 @app.exception_handler(DomainError)
 def domain_error(_, exc: DomainError):
     from fastapi.responses import JSONResponse
-    return JSONResponse(status_code=400, content={"detail": str(exc)})
+    return JSONResponse(status_code=exc.status_code, content={"detail": str(exc)})
 
 
 @app.exception_handler(HumanGateError)

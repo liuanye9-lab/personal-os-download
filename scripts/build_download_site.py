@@ -30,8 +30,8 @@ def plugin_index(commit: str, timestamp: int) -> dict:
         "description": {"en": "Verified Personal OS releases", "zh": "Personal OS 固定提交发布"},
         "plugins": [{
             "name": package["name"],
-            "title": {"en": "Personal OS", "zh": "Personal OS 灵动胶囊"},
-            "description": {"en": "Local workbench and thought capture for DSH", "zh": "把本地工作台、念头暂存和只读引用接入 DSH"},
+            "title": {"en": "Personal OS for DSH", "zh": "Personal OS · DeepSeek 插件"},
+            "description": {"en": "Local Personal OS workbench, thought capture and read-only session bridge for DSH", "zh": "把本地 Personal OS 工作台、念头暂存与只读引用接入 DeepSeek Harness"},
             "author": "Personal OS",
             "homepage": "https://liuanye9-lab.github.io/personal-os-download/",
             "repository": {"url": REPOSITORY, "directory": "dsh-plugin"},

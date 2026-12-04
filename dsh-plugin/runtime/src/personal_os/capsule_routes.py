@@ -10,10 +10,12 @@ from fastapi import APIRouter, BackgroundTasks, Body, Header, Query
 from .capsule_hub import build_capsule_projection
 from .config import load_config
 from .feishu import FeishuBridge
+from .feed_digest import high_relevance_count
 from .human_gate import audit, kill_switch_state, require_human
 from .services import DomainError, PersonalOS
 from .services.brain_search import BrainSearch
 from .services.ingest import UrlIngestionManager
+from .services.practices import due_practice_summary
 from .services.workflows import WorkflowService
 
 
@@ -91,6 +93,8 @@ def build_capsule_summary(service: PersonalOS, bridge: FeishuBridge) -> dict[str
         WHERE j.source_id IS NULL OR s.id IS NOT NULL ORDER BY j.updated_at DESC,j.id LIMIT 1""")
     return {
         "source_count": service.db.one("SELECT COUNT(*) AS n FROM sources WHERE deleted_at IS NULL")["n"],
+        "high_relevance_feeds_count": high_relevance_count(service.db),
+        **due_practice_summary(service.db),
         "high_water_employees": sum(employee["water_level"] >= 75 for employee in employees),
         "circuit_breaks": service.db.one("SELECT COUNT(*) AS n FROM agent_tasks WHERE status='blocked_circuit'")["n"],
         "due_decisions": service.db.one("SELECT COUNT(*) AS n FROM decisions WHERE status='tracking' AND deleted_at IS NULL AND review_due_at<=?", (now,))["n"],

@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .observability import log_event
 from .services import PersonalOS
+from .services.goal_linter import lint_goal
 from .services.workflow_templates import WorkflowTemplates
 from .services.workflows import WorkflowService
 
@@ -56,6 +57,7 @@ class StartPayload(BaseModel):
     template_id: str
     input: str = ""
     request_id: str | None = None
+    goal_confirmed: bool = False
 
 
 class ReviewPayload(BaseModel):
@@ -113,9 +115,22 @@ def create_workflow_routes(service_factory: Callable[[], PersonalOS]) -> APIRout
         return WorkflowService(service_factory()).get(run_id)
 
     @router.post("/runs", status_code=202)
-    def start(payload: StartPayload, background: BackgroundTasks):
+    def start(payload: StartPayload, background: BackgroundTasks, human_token: str = token):
         service = WorkflowService(service_factory())
-        run = service.create(payload.template_id, payload.input, payload.request_id)
+        templates = WorkflowTemplates(service.db)
+        selected = next((item for item in templates.list() if item["id"] == payload.template_id), None)
+        context = "" if not selected else "\n".join([
+            selected["name"], selected["description"],
+            *(f"{step['title']}：{step['instruction']}" for step in selected["steps"]),
+        ])
+        report = lint_goal(payload.input, context)
+        if report["requires_confirmation"] and not payload.goal_confirmed:
+            return {"status": "goal_review_required", "goal_lint": report}
+        needs_confirmation = report["requires_confirmation"]
+        run = service.create(payload.template_id, payload.input, payload.request_id,
+                             human_token if needs_confirmation else None,
+                             report if needs_confirmation else None)
+        run["goal_lint"] = report
         if run["status"] == "queued":
             background.add_task(service.advance, run["id"])
         return run

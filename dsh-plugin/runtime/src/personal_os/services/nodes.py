@@ -5,6 +5,7 @@ import json
 
 from ..config import PROJECT_ROOT
 from ..human_gate import audit, require_human
+from .practices import insert_practice
 from .base import DomainError, _id
 
 
@@ -99,6 +100,8 @@ class NodesService:
                     (reflection_id, node_id, parent_ids[0] if parent_ids else None, fields["guoxue_classic"] or "", fields["guoxue_quote"], fields["axiom"]),
                 )
                 self.db.outbox(conn, "guoxue_reflection", reflection_id, "upsert", {"id": reflection_id})
+            if str(data.get("practice_experiment", "")).strip():
+                insert_practice(conn, node_id, str(data["practice_experiment"]))
             self.db.outbox(conn, "cognitive_node", node_id, "upsert", fields)
             audit(conn, "create_cognitive_node", "cognitive_node", node_id, actor, {"parent_node_ids": parent_ids})
         self.store.write("nodes", node_id, fields, f"# {fields['label']}\n\n{fields['axiom']}\n\n## 失效边界\n\n{fields['failure_boundary'] or '待补全'}")

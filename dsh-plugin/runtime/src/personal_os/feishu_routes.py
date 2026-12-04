@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from .config import load_config, save_config
 from .feishu import FeishuBridge
 from .feishu_credentials import feishu_credentials, safe_error
+from .feed_digest import FeedDigestBridge
 from .feishu_sdk import send_test_message
 from .feishu_runtime import FeishuRuntime
 from .feishu_inbox import FeishuInbox
@@ -150,6 +151,10 @@ def create_feishu_routes(service_factory: Callable[[], PersonalOS], bridge_facto
             payload.get("action_id", ""), payload.get("entity_id", ""), payload.get("card_type", ""), payload.get("action", ""),
             payload.get("message_id", ""), x_human_token, x_feishu_signature, str(payload.get("operator_open_id") or ""),
         )
+
+    @router.post("/feed-digest/push")
+    def push_feed_digest(payload: dict = Body(default={})):
+        return FeedDigestBridge(bridge_factory()).push(str(payload.get("receive_id", "")))
 
     @router.post("/test-message")
     def test_message(payload: dict = Body(...), x_human_token: str = Header(default="", alias="X-Human-Token")):

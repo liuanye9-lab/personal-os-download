@@ -57,8 +57,8 @@ class WorkflowService:
         self.db = service.db
 
     def create(self, template_id: str, user_input: str, request_id: str | None = None,
-               human_token: str | None = None) -> dict:
-        actor = require_human(human_token, "胶囊派发工作流") if human_token is not None else None
+               human_token: str | None = None, goal_confirmation: dict | None = None) -> dict:
+        actor = require_human(human_token, "确认工作流目标与边界") if human_token is not None else None
         WorkflowTemplates(self.db).ensure_baselines()
         user_input = bounded_text(user_input, "运行输入", 0, 20000)
         if request_id is not None:
@@ -90,8 +90,10 @@ class WorkflowService:
                          skill["prompt_body"] if skill else None, route, int(step["human_gate"]), json.dumps(step["depends_on"]),
                          step["on_rework_target"], step["max_auto_loops"], json.dumps(step["tools"]), json.dumps(step["tool_inputs"], ensure_ascii=False)))
             if actor and not existing:
-                audit(conn, "capsule_dispatch_workflow", "workflow_run", run_id, actor,
-                      {"template_id": template_id, "template_revision": template["revision"]})
+                action = "workflow_goal_confirmed" if goal_confirmation is not None else "capsule_dispatch_workflow"
+                audit(conn, action, "workflow_run", run_id, actor,
+                      {"template_id": template_id, "template_revision": template["revision"],
+                       "issue_codes": [item["code"] for item in (goal_confirmation or {}).get("issues", [])]})
         return self.get(run_id)
 
     def get(self, run_id: str) -> dict:

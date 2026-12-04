@@ -81,6 +81,30 @@ class UrlIngestionManager:
         finally:
             self.background = original
 
+    def ingest_document_sync(self, document: IngestedDocument, skill_id: str | None = None,
+                             prefix_instruction: str = "") -> dict:
+        """Capture an already extracted public document without downloading it twice."""
+        dispatch = self.service._resolve_skill("qingcheng", skill_id, prefix_instruction)
+        route = classify_url(document.url)
+        job_id = _id()
+        self.service.db.execute(
+            """INSERT INTO ingest_jobs(id,url,platform,status,stage,progress,selected_skill_id,prefix_instruction)
+               VALUES (?,?,?,'extracting','已复用阅读画布原文 · 无需重复下载',15,?,?)""",
+            (job_id, route.url, route.platform, dispatch["id"], dispatch["prefix_instruction"]),
+        )
+        source_id = None
+        try:
+            with self.service.db.transaction() as conn:
+                source = self.service.capture_ingested_document(document, conn=conn)
+                conn.execute("UPDATE ingest_jobs SET source_id=?,warnings_json=?,progress=60,stage='完整原文已落盘',updated_at=? WHERE id=?",
+                             (source["id"], json.dumps(document.warnings, ensure_ascii=False), utcnow(), job_id))
+            source_id = source["id"]
+            self.service._mirror_source(source_id, "feed preview original and anchors")
+            self._distill(job_id, document, source_id)
+        except Exception as exc:
+            self._fail(job_id, str(exc), source_id)
+        return self.job(job_id)
+
     def job(self, job_id: str) -> dict:
         row = self.service.db.one("SELECT * FROM ingest_jobs WHERE id=?", (job_id,))
         if not row:
@@ -204,7 +228,8 @@ class UrlIngestionManager:
             warnings = []
         return IngestedDocument(url=payload["source_url"] or job["url"], platform=payload["media_kind"] or job["platform"],
                                 title=source["title"], text=text, segments=segments,
-                                extractor=payload["extractor"] or "saved-original", warnings=warnings)
+                                extractor=payload["extractor"] or "saved-original", warnings=warnings,
+                                media_url=payload["media_url"] or "")
 
     @staticmethod
     def _active_status(row: dict) -> bool:

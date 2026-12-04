@@ -8,18 +8,28 @@ import httpx
 import trafilatura
 from markdownify import markdownify
 
+from .guards import is_suspect
+from .markdown_proxy import MarkdownProxy
 from .models import IngestError, IngestedDocument
 from .router import classify_url
 
 
 class WebIngestor:
-    def __init__(self, fetcher: Callable[[str], str] | None = None, renderer: Callable[[str], tuple[str, str | None]] | None = None):
+    def __init__(self, fetcher: Callable[[str], str] | None = None,
+                 renderer: Callable[[str], tuple[str, str | None]] | None = None,
+                 proxy: MarkdownProxy | None = None):
         self.fetcher = fetcher or self._fetch
         self.renderer = renderer or self._render
+        self.proxy = proxy or MarkdownProxy.from_config()
 
     def ingest(self, url: str, platform: str = "web") -> IngestedDocument:
+        classify_url(url)
         warnings: list[str] = []
-        title, text = self._extract(self.fetcher(url), url)
+        title, text = "", ""
+        try:
+            title, text = self._extract(self.fetcher(url), url)
+        except IngestError as exc:
+            warnings.append(str(exc))
         if len(text) < 160 or self._is_suspect(text):
             rendered, warning = self.renderer(url)
             if warning:
@@ -28,10 +38,18 @@ class WebIngestor:
                 rendered_title, rendered_text = self._extract(rendered, url)
                 if not self._is_suspect(rendered_text) and (self._is_suspect(text) or len(rendered_text) > len(text)):
                     title, text = rendered_title or title, rendered_text
+        if len(text) < 160 or self._is_suspect(text):
+            try:
+                document = self.proxy.extract(url)
+                document.platform = platform
+                document.warnings = warnings + document.warnings
+                return document
+            except IngestError as exc:
+                warnings.append(str(exc))
         if self._is_suspect(text):
-            raise IngestError("WEB_CONTENT_SUSPECT：命中反爬、验证码或回退提示页，未将该页面作为原文蒸馏")
+            raise IngestError("WEB_CONTENT_SUSPECT：命中反爬、验证码或回退提示页，未将该页面作为原文蒸馏；" + "；".join(warnings))
         if not text.strip():
-            raise IngestError("WEB_CONTENT_EMPTY：未提取到正文；可安装 Playwright 浏览器驱动后重试")
+            raise IngestError("WEB_CONTENT_EMPTY：未提取到正文；静态、动态渲染与 Markdown 代理均未成功；" + "；".join(warnings))
         return IngestedDocument(
             url=url, platform=platform, title=title or url, text=text.strip(),
             extractor="trafilatura+markdownify", warnings=warnings,
@@ -39,12 +57,7 @@ class WebIngestor:
 
     @staticmethod
     def _is_suspect(text: str) -> bool:
-        sample = text[:4000].casefold()
-        markers = (
-            "this page displays a fallback", "robot policy", "verify you are human",
-            "g-recaptcha", "cf-chl", "access denied", "请完成安全验证",
-        )
-        return any(marker in sample for marker in markers)
+        return is_suspect(text)
 
     @staticmethod
     def _fetch(url: str) -> str:

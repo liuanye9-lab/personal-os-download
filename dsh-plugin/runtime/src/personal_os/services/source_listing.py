@@ -13,6 +13,7 @@ def _payload_fields(source: dict[str, Any], payload: dict[str, Any] | None) -> N
     source["model_provider"] = payload["model_provider"] if payload else None
     source["model_name"] = payload["model_name"] if payload else None
     source["source_url"] = payload["source_url"] if payload else None
+    source["media_url"] = payload["media_url"] if payload else None
     source["media_kind"] = payload["media_kind"] if payload else None
     source["extractor"] = payload["extractor"] if payload else None
     try:

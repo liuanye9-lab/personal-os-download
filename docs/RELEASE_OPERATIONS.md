@@ -1,109 +1,61 @@
 # Personal OS 发布与更新运维
 
-## 产品与公开通道
+## 双版本产品与公开通道
 
-当前公开产品是 **Personal OS**，灵动胶囊是它的桌面功能。应用标识保持为 `com.lay.personal-os.workbench`，以兼容现有数据和配置。
+Personal OS 在同一共享内核（`src/personal_os/` + `web/`）之上提供两个清晰解耦的交付版本：
 
-- 项目源码：`https://github.com/liuanye9-lab/my-personal-os`
+1. **Personal OS 独立应用版（`apps/macos/`）**：
+   - 应用名称：`Personal OS.app`，应用标识：`com.personalos.app`；
+   - 架构：原生 macOS 应用（SwiftUI / AppKit + `WKWebView` 独立主窗口 + DynamicNotchKit 原生灵动胶囊快捷入口）；
+   - 运行边界：`PERSONAL_OS_EDITION=standalone`，默认数据目录 `~/.personal-os-standalone`，仅使用直连模型路由，不依赖 DSH。
+2. **Personal OS DeepSeek 插件版（`dsh-plugin/`）**：
+   - 包名：`personal-os-dsh`，在 DSH 左侧栏嵌入工作台、提供念头暂存囊、只读引用桥接与官方定时任务；
+   - 运行边界：`PERSONAL_OS_EDITION=plugin`，默认数据目录 `~/.personal-os-dsh`，使用 DSH 订阅模型路由。
+
+公开分发通道：
 - 公开分发仓库：`https://github.com/liuanye9-lab/personal-os-download`
 - 下载页：`https://liuanye9-lab.github.io/personal-os-download/`
 
-公开 Release 是安装包、DSH 插件与 SHA256 的权威来源。下载页只选择当前正式 Release 中的 `Personal-OS-<版本>-arm64.dmg`。
-
 ## 本地构建与验收
 
-在 `my-personal-os` 对应源码目录执行：
+在仓库根目录执行：
 
 ```sh
-cd apps/lay-workbench-electron
-npm test
-LAY_WORKBENCH_APP_OUTPUT="../../dist/Personal OS.app" npm run pack
+./scripts/verify.sh
+./scripts/package-macos-arm64.sh
 ```
 
 发布打包前必须确认：
 
-- `Contents/MacOS/Electron` 只含 `arm64`；
-- 应用标识为 `com.lay.personal-os.workbench`；
-- `CFBundleName` 与 `CFBundleDisplayName` 均为 `Personal OS`；
+- `dist/Personal OS.app/Contents/MacOS/PersonalOS` 只含 `arm64`；
+- `CFBundleIdentifier` 为 `com.personalos.app`，`CFBundleName` 与 `CFBundleDisplayName` 均为 `Personal OS`；
 - 应用包含 `PersonalOS.icns`，ad-hoc 签名通过 `codesign --verify --deep --strict`；
-- 包内 `lay-personal-os-ui.js` 包含“从收录到复盘，留在一个窗口”“切换不会重载 Lay”“进入统一工作区”；
-- 首页、音乐、通知和融合工作台通过实际界面验收；
-- DMG 可读，安装窗口包含品牌背景、应用图标、Applications 链接与安装引导；
-- DMG 与 DSH `.tgz` 均有独立 SHA256 和 `release-manifest.json`。
+- `swift test --package-path apps/macos` 与全部 Python / Web / DSH / Website 测试全绿；
+- `dist/release/` 产出 `Personal-OS-<版本>-arm64.dmg`、`personal-os-dsh-<版本>.tgz`、对应 `.sha256` 与 `release-manifest.json`。
 
-分发目录中执行：
+确认无误后发布至公开通道：
 
 ```sh
-python3 scripts/render_dmg_background.py
-./scripts/package-macos-arm64.sh
 python3 scripts/publish_public_release.py
 ```
 
-公开脚本只同步白名单文件、校验资产哈希并上传 Release。已有不同内容的同名资产会拒绝覆盖；不要用同名标签发布另一个不同包。
-
-本机到 GitHub 的大文件上传失败时，可使用公开仓库的 `Verify and upload a release asset` 工作流：提供临时 HTTPS 地址、既有 tag、资产文件名和预期 SHA256。工作流会在云端重新下载并校验摘要，只有一致时才附加到 Release。
-
 ## 安装与更新
 
-### 新用户
+### 独立应用版（macOS ARM64）
 
-1. 从下载页取得 `Personal-OS-<版本>-arm64.dmg` 和对应 `.sha256`。
-2. 可选校验：`shasum -a 256 -c Personal-OS-<版本>-arm64.dmg.sha256`。
-3. 打开 DMG，把 **Personal OS.app** 拖入 **Applications**。
-4. 推出安装盘，从“应用程序”打开 Personal OS。首次如被安全提示拦截，在 Finder 中右键应用并选择“打开”。
+1. 从下载页下载 `Personal-OS-<版本>-arm64.dmg` 与 `.sha256`。
+2. 打开 DMG，将 **Personal OS.app** 拖入 `/Applications`。
+3. 推出安装盘后从「应用程序」打开；首次如被系统安全提示拦截，在 Finder 中右键选择「打开」。
+4. 升级时正常退出旧版本后替换 `/Applications/Personal OS.app`，个人数据保存在 `~/.personal-os-standalone` 不会被清除。
 
-Personal OS 是完整 Electron 应用。融合工作台会如实显示个人服务是否已连接；未连接时仍可使用本地首页、剪贴板、笔记、音乐与通知功能。
+### DeepSeek (DSH) 插件版
 
-### 已安装用户
-
-1. 备份个人资料，确认没有未保存草稿或正在执行的关键工作流。
-2. 从公开下载页取得最新 Personal OS ARM64 DMG。
-3. 正常退出旧应用后替换 `/Applications/Personal OS.app`。
-4. 重新打开，核对版本、首页、音乐、通知与融合工作台。
-
-当前更新是“网页检查 + 下载 + 用户替换”，不是后台静默覆盖。替换应用不等于清空个人资料，但任何版本切换都应先备份。
-
-## DSH 插件安装与更新
-
-### 添加插件窗口（推荐）
-
-在 DSH 的“插件 → 添加插件”中粘贴 Release 里的 `.tgz` 完整地址，例如：
-
-```text
-https://github.com/liuanye9-lab/personal-os-download/releases/download/v0.15.3/personal-os-dsh-0.2.4.tgz
-```
-
-已有旧版时，先卸载旧版再安装。安装成功后点击“立即启用”，插件页应显示 Personal OS 为“运行中”。不要把 `dsh/index.json` 粘到“添加插件”。
-
-0.2.3 起，DSH 远程连接协议作为正式依赖自动安装，安装包同时自携 Personal OS 后端、已构建工作台、数据库迁移与锁定的 Python 依赖清单，不再依赖开发机源码目录或全局 `node_modules`。打开左侧 Personal OS 时会复用健康服务，或从插件内置 `runtime` 自动启动；首次准备期间持续显示进度并自动刷新，无需手动执行终端命令。如果 8765 被其他服务占用或启动失败，面板会显示具体原因。
-
-0.2.4 修正客户端对 DSH `RemoteResult` 的解包：只有远程调用成功且内层健康结果为 `ready=true` 时才挂载工作台；远程错误会显示真实原因，不再一律落到笼统的“尚未连接”。
-
-定时任务的 `timing` 必须遵守当前 DSH 官方 selector 契约：每日任务使用 `kind + daily`，Cron 任务使用 `kind + cron`，时区字段为 `time_zone`。修改后必须在真实 DSH Desktop 中安装并启用验证，不能只运行 mock 测试。
-
-### 索引入口
-
-`https://liuanye9-lab.github.io/personal-os-download/dsh/index.json` 只用于支持“添加索引源”的界面。索引中的 Git 来源固定完整提交并携带 `path:/dsh-plugin`，供支持 monorepo 的安装器使用。
-
-### 源码目录命令安装
-
-```sh
-./scripts/install-dsh-plugin.sh --profile web --ref main
-# 只生成地址，不修改 DSH
-./scripts/install-dsh-plugin.sh --ref v0.15.3 --print-spec
-```
-
-桌面版专属 profile 由 DSH Desktop 管理，外部 CLI 不能替代应用内安装。缺少 `pnpm` 时，Web profile 安装脚本通过 Corepack 创建临时 shim，不要求修改全局 Node.js 配置。
-
-## 回滚与故障证据
-
-- 回滚前备份，并检查配置和数据兼容性；不要假定替换二进制就能恢复全部状态。
-- 下载异常时记录 Release 版本、资产名称、SHA256 和实际错误。
-- DSH 报插件激活错误时，保留完整错误类别，并在同一 DSH Desktop 入口复验。
-- 网站查询失败时，下载按钮回退到 Release 页面，不伪造最新版本或下载成功状态。
+1. 在 DSH 的「插件 → 添加插件」中粘贴 Release 里的 `personal-os-dsh-<版本>.tgz` 完整地址（勿粘入 `dsh/index.json`）。
+2. 启用后打开左侧 **Personal OS**。安装包自携后端、工作台页面与锁定依赖；插件自动复用或启动 `127.0.0.1:8765`，首次准备期间持续显示进度，无需手动运行终端命令。
+3. 数据位于 `~/.personal-os-dsh`，启动日志位于 `~/.personal-os-dsh/logs/dsh-backend.log`；定时任务 `timing` 严格遵守 DSH selector 契约（`daily` / `cron` + `time_zone`），且发布清单绝不含硬编码个人路径。
 
 ## 当前边界
 
-- 仅发布 Apple Silicon ARM64、macOS 13+ 安装包；没有 Intel 或 Windows 安装器。
-- 当前为 ad-hoc 签名，尚未接入 Apple Developer ID 与公证。
-- 尚未接入签名自动替换框架；更新需要用户确认并手动替换应用。
+- 独立应用安装包面向 Apple Silicon ARM64、macOS 13+；
+- 当前为 ad-hoc 签名，尚未接入 Apple Developer ID 与公证；
+- 更新采用「应用内检查更新 + 网页下载 + 人工确认替换」，不做后台静默覆盖。

@@ -12,7 +12,11 @@ from ..sentinel import SentinelBridge
 
 
 class DomainError(ValueError):
-    """A business-rule violation safe to surface as an HTTP 400."""
+    """A caller-safe domain violation with an explicit HTTP status."""
+
+    def __init__(self, message: str, status_code: int = 400):
+        super().__init__(message)
+        self.status_code = status_code
 
 
 def _id() -> str:

@@ -1,12 +1,12 @@
 # Personal OS · DeepSeek (DSH) 插件版
 
-这是 Personal OS 面向 **DeepSeek Harness (DSH)** 的官方插件版本。它把本地 Personal OS 工作台、念头暂存、只读引用桥接、主题同步和官方定时任务接入 DSH，并与独立的桌面版 Personal OS 共享同一份本地数据库（`~/.personal-os-dsh/core.db`）。
+这是 Personal OS 面向 **DeepSeek Harness (DSH)** 的官方插件版本。它把本地 Personal OS 工作台、念头暂存、只读引用桥接、主题同步和官方定时任务接入 DSH。插件默认使用独立数据目录 `~/.personal-os-dsh`，不会覆盖独立桌面版的数据空间。
 
 ## 安装方式
 
 ### 方式一：DSH 客户端直装（推荐）
 
-在 DSH 的「插件 → 添加插件」中粘贴 Release 的 `.tgz` 安装包地址（例如 `personal-os-dsh-0.2.4.tgz`）。
+在 DSH 的「插件 → 添加插件」中粘贴 Release 的 `.tgz` 安装包地址（例如 `personal-os-dsh-0.3.0.tgz`）。
 
 ### 方式二：命令行安装
 

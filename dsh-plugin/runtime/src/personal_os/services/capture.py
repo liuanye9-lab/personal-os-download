@@ -279,9 +279,10 @@ class CaptureService:
             )
             tx.execute(
                 """INSERT INTO source_payloads(source_id,raw_content,raw_sha256,processing_state,processor,
-                   source_url,media_kind,extractor,extraction_warning) VALUES (?,?,?,'processing','three-layer-distillation',?,?,?,?)""",
+                   source_url,media_kind,extractor,extraction_warning,media_url) VALUES (?,?,?,'processing','three-layer-distillation',?,?,?,?,?)""",
                 (source_id, document.full_text, hashlib.sha256(document.full_text.encode()).hexdigest(), document.url,
-                 document.platform, document.extractor, json.dumps(document.warnings, ensure_ascii=False)),
+                 document.platform, document.extractor, json.dumps(document.warnings, ensure_ascii=False),
+                 None if private_document else document.media_url),
             )
             for unit in units:
                 tx.execute(
